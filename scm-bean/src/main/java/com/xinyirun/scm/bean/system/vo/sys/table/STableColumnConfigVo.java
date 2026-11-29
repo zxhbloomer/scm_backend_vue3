@@ -1,5 +1,7 @@
 package com.xinyirun.scm.bean.system.vo.sys.table;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -100,9 +102,9 @@ public class STableColumnConfigVo implements Serializable {
     private Integer start_column_index;
 
     /**
-     * 员工id
+     * 员工id；列设置按人保存时用来出参，与实体和表列同为 Long
      */
-    private Integer staff_id;
+    private Long staff_id;
 
     /**
      * 创建时间
@@ -135,7 +137,7 @@ public class STableColumnConfigVo implements Serializable {
     private Integer is_group;
 
     /**
-     * 列性质：0 数据列，可以从行数据取值，导出时带上；1 非数据列，操作按钮列、页面自己算出来的展示列、分组父列，导出时跳过
+     * 列性质：0 数据列，可以从行数据取值，导出时带上；1 非数据列，操作按钮列、页面自己算出来的展示列、分组父列，导出时跳过；2 用户自定义列，内容由编排决定，导出与整表配置一起跳过
      */
     private String column_type;
 
@@ -148,5 +150,22 @@ public class STableColumnConfigVo implements Serializable {
      * 显示索引 - 用于分组子项排序，前端传递的displayIndex值
      */
     private Integer displayIndex;
+
+    /**
+     * 自定义列的编排配置；模板列没有编排，保存时也不读取这一项
+     */
+    private STableColumnRenderVo render;
+
+    /**
+     * 库里读出的编排原文，只在服务端组装 render 时用，不进接口返回
+     */
+    @JsonIgnore
+    private String panel_json;
+
+    /**
+     * 新增列的临时标识，前端一次保存内唯一；保存后从映射表换回正式列名
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String client_key;
 
 }

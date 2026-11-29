@@ -1,0 +1,2 @@
+listByConfigId => SELECT id, config_id, table_code, table_id, name, label, is_enable, is_delete, sort, column_type FROM s_table_column_config_detail WHERE config_id = #{configId} ORDER BY sort, id
+listByConfigIds => SELECT id, config_id, table_code, table_id, name, label, is_enable, is_delete, sort, column_type FROM s_table_column_config_detail WHERE config_id IN <foreach collection='configIds' item='configId' open='(' separator=',' close=')'>#{configId}</foreach> ORDER BY config_id, sort, id

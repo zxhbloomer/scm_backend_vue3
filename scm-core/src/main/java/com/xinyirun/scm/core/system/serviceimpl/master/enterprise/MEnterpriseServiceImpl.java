@@ -45,6 +45,7 @@ import com.xinyirun.scm.common.exception.system.UpdateErrorException;
 import com.xinyirun.scm.common.utils.bean.BeanUtilsSupport;
 import com.xinyirun.scm.common.utils.string.StringUtils;
 import com.xinyirun.scm.core.bpm.serviceimpl.business.BpmProcessTemplatesServiceImpl;
+import com.xinyirun.scm.core.formula.CalcSortResolver;
 import com.xinyirun.scm.core.system.mapper.business.wms.in.BInMapper;
 import com.xinyirun.scm.core.system.mapper.business.wms.inplan.BInPlanMapper;
 import com.xinyirun.scm.core.system.mapper.business.wms.out.BOutMapper;
@@ -139,6 +140,9 @@ public class MEnterpriseServiceImpl extends BaseServiceImpl<MEnterpriseMapper, M
     ISConfigService isConfigService;
 
     @Autowired
+    CalcSortResolver calcSortResolver;
+
+    @Autowired
     ISPagesService isPagesService;
 
     @Autowired
@@ -152,11 +156,25 @@ public class MEnterpriseServiceImpl extends BaseServiceImpl<MEnterpriseMapper, M
 
     @Override
     public IPage<MEnterpriseVo> selectPage(MEnterpriseVo searchCondition) {
+        // 入参就是这个 VO，外部可以直接把 calcSortSql 绑进来（@JsonIgnore 只管序列化，拦不住请求参数绑定），
+        // 所以入口先无条件置空，只允许下面自己编译出来的值写回去
+        searchCondition.setCalcSortSql(null);
         // 分页条件
         Page<MEnterpriseVo> pageCondition =
                 new Page(searchCondition.getPageCondition().getCurrent(), searchCondition.getPageCondition().getSize());
-        // 通过page进行排序
-        PageUtil.setSort(pageCondition, searchCondition.getPageCondition().getSort());
+        // 自定义列（计算列）排序：本页列配置按 P00000160 关联，主表别名是 t1
+        String calcSortSql = calcSortResolver.resolve(
+                PageCodeConstant.PAGE_ENTERPRISE_MASTER,
+                searchCondition.getCalcColumn(),
+                searchCondition.getCalcSort(),
+                "t1");
+        if (calcSortSql == null) {
+            // 通过page进行排序
+            PageUtil.setSort(pageCondition, searchCondition.getPageCondition().getSort());
+        } else {
+            // 计算列排序由 mapper 里的 order by 承担；分页插件这边不能再拼一次排序，否则同一条 SQL 会出现两个 order by
+            searchCondition.setCalcSortSql(calcSortSql);
+        }
         return mapper.selectPage(pageCondition, searchCondition);
     }
 

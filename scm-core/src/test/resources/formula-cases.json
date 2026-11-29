@@ -1,0 +1,1265 @@
+{
+  "cases": [
+    {
+      "name": "加法与乘法优先级",
+      "row": {},
+      "formula": "1+2*3",
+      "expect": 7,
+      "error": null
+    },
+    {
+      "name": "括号改变优先级",
+      "row": {},
+      "formula": "(1+2)*3",
+      "expect": 9,
+      "error": null
+    },
+    {
+      "name": "同级减法从左到右",
+      "row": {},
+      "formula": "10-2-3",
+      "expect": 5,
+      "error": null
+    },
+    {
+      "name": "乘除与加减混合",
+      "row": {},
+      "formula": "2*3+4/2",
+      "expect": 8,
+      "error": null
+    },
+    {
+      "name": "一元负号作用于字段",
+      "row": {
+        "amount": 3
+      },
+      "formula": "-[amount]+5",
+      "expect": 2,
+      "error": null
+    },
+    {
+      "name": "括号嵌套四则",
+      "row": {},
+      "formula": "(2+3)*(4-1)",
+      "expect": 15,
+      "error": null
+    },
+    {
+      "name": "字段与文本拼接",
+      "row": {
+        "code": "AI_001",
+        "name": "样例甲"
+      },
+      "formula": "[code] & \"-\" & [name]",
+      "expect": "AI_001-样例甲",
+      "error": null
+    },
+    {
+      "name": "字段与空串拼接",
+      "row": {
+        "code": "AI_001"
+      },
+      "formula": "[code] & \"\"",
+      "expect": "AI_001",
+      "error": null
+    },
+    {
+      "name": "文本在前数字在后",
+      "row": {
+        "qty": 12
+      },
+      "formula": "\"合计\" & [qty]",
+      "expect": "合计12",
+      "error": null
+    },
+    {
+      "name": "数字与百分号拼接",
+      "row": {
+        "amount": 24642
+      },
+      "formula": "[amount] & \"%\"",
+      "expect": "24642%",
+      "error": null
+    },
+    {
+      "name": "IF 走成立分支",
+      "row": {
+        "qty": 120
+      },
+      "formula": "IF([qty] > 100, \"多\", \"少\")",
+      "expect": "多",
+      "error": null
+    },
+    {
+      "name": "AND 全真为真",
+      "row": {
+        "qty": 1,
+        "amount": 2
+      },
+      "formula": "AND([qty] > 0, [amount] > 0)",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "AND 一假即假",
+      "row": {
+        "qty": 1,
+        "amount": 100
+      },
+      "formula": "AND([qty] > 0, [amount] > 100000)",
+      "expect": false,
+      "error": null
+    },
+    {
+      "name": "OR 一真即真",
+      "row": {
+        "qty": 1,
+        "amount": 2
+      },
+      "formula": "OR([qty] > 1000, [amount] > 0)",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "NOT 取反",
+      "row": {
+        "qty": 0
+      },
+      "formula": "NOT([qty] > 0)",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "ISBLANK 空串为真",
+      "row": {
+        "remark": ""
+      },
+      "formula": "ISBLANK([remark])",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "COALESCE 跳过空串",
+      "row": {
+        "remark": "",
+        "code": "AI_001"
+      },
+      "formula": "COALESCE([remark], [code])",
+      "expect": "AI_001",
+      "error": null
+    },
+    {
+      "name": "ROUND 保留两位",
+      "row": {
+        "amount": 100
+      },
+      "formula": "ROUND([amount] / 3, 2)",
+      "expect": 33.33,
+      "error": null
+    },
+    {
+      "name": "ROUND 负数四舍五入",
+      "row": {},
+      "formula": "ROUND(-1.25, 1)",
+      "expect": -1.3,
+      "error": null
+    },
+    {
+      "name": "ABS 取绝对值",
+      "row": {
+        "amount": 100
+      },
+      "formula": "ABS([amount] - 200)",
+      "expect": 100,
+      "error": null
+    },
+    {
+      "name": "MIN 取小",
+      "row": {
+        "qty": 3
+      },
+      "formula": "MIN([qty], 10)",
+      "expect": 3,
+      "error": null
+    },
+    {
+      "name": "MAX 取大",
+      "row": {
+        "qty": 3
+      },
+      "formula": "MAX([qty], 10)",
+      "expect": 10,
+      "error": null
+    },
+    {
+      "name": "CONCAT 多段拼接",
+      "row": {
+        "code": "AI_001",
+        "name": "样例甲"
+      },
+      "formula": "CONCAT([code], \"/\", [name])",
+      "expect": "AI_001/样例甲",
+      "error": null
+    },
+    {
+      "name": "LEN 按字符计数",
+      "row": {
+        "code": "AI_001"
+      },
+      "formula": "LEN([code])",
+      "expect": 6,
+      "error": null
+    },
+    {
+      "name": "UPPER 转大写",
+      "row": {
+        "code": "ai_001"
+      },
+      "formula": "UPPER([code])",
+      "expect": "AI_001",
+      "error": null
+    },
+    {
+      "name": "LOWER 转小写",
+      "row": {},
+      "formula": "LOWER(\"ABC\")",
+      "expect": "abc",
+      "error": null
+    },
+    {
+      "name": "LEFT 取前两位",
+      "row": {
+        "code": "AI_001"
+      },
+      "formula": "LEFT([code], 2)",
+      "expect": "AI",
+      "error": null
+    },
+    {
+      "name": "RIGHT 取后三位",
+      "row": {
+        "code": "AI_001"
+      },
+      "formula": "RIGHT([code], 3)",
+      "expect": "001",
+      "error": null
+    },
+    {
+      "name": "MID 从第二位取三位",
+      "row": {
+        "code": "AI_001"
+      },
+      "formula": "MID([code], 2, 3)",
+      "expect": "I_0",
+      "error": null
+    },
+    {
+      "name": "MID 长度越界取余下",
+      "row": {},
+      "formula": "MID(\"abcdef\", 2, 10)",
+      "expect": "bcdef",
+      "error": null
+    },
+    {
+      "name": "数字档 大于",
+      "row": {
+        "amount": 24642
+      },
+      "formula": "[amount] > 1000",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "数字档 大于等于",
+      "row": {
+        "qty": 111
+      },
+      "formula": "[qty] >= 111",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "数字档 小于",
+      "row": {
+        "qty": 0
+      },
+      "formula": "[qty] < 0",
+      "expect": false,
+      "error": null
+    },
+    {
+      "name": "日期档 大于",
+      "row": {
+        "plan_time": "2025-07-02 00:00:00"
+      },
+      "formula": "[plan_time] > \"2025-06-01\"",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "日期档 小于等于",
+      "row": {
+        "plan_time": "2025-07-02 00:00:00"
+      },
+      "formula": "[plan_time] <= \"2025-06-30\"",
+      "expect": false,
+      "error": null
+    },
+    {
+      "name": "日期档 未补零右侧",
+      "row": {
+        "plan_time": "2025-07-02 08:00:00"
+      },
+      "formula": "[plan_time] < \"2025-7-3\"",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "文本档 大于",
+      "row": {
+        "code": "AI_001"
+      },
+      "formula": "[code] > \"AI_000\"",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "文本档 小于",
+      "row": {
+        "code": "AI_001"
+      },
+      "formula": "[code] < \"AI_001\"",
+      "expect": false,
+      "error": null
+    },
+    {
+      "name": "文本档 前缀短者小",
+      "row": {
+        "name": "样例甲"
+      },
+      "formula": "[name] >= \"样\"",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "= 按文本 02 不等于 2",
+      "row": {},
+      "formula": "\"02\" = 2",
+      "expect": false,
+      "error": null
+    },
+    {
+      "name": "= 按文本 2 等于 2",
+      "row": {},
+      "formula": "\"2\" = 2",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "ISBLANK 空值为真",
+      "row": {
+        "remark": null
+      },
+      "formula": "ISBLANK([remark])",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "ISBLANK 数字 0 为假",
+      "row": {
+        "qty": 0
+      },
+      "formula": "ISBLANK([qty])",
+      "expect": false,
+      "error": null
+    },
+    {
+      "name": "COALESCE 跳过空值",
+      "row": {
+        "remark": null
+      },
+      "formula": "COALESCE([remark], \"无\")",
+      "expect": "无",
+      "error": null
+    },
+    {
+      "name": "空值参与 IF 分支",
+      "row": {
+        "remark": null
+      },
+      "formula": "IF(ISBLANK([remark]), \"备注为空\", [remark])",
+      "expect": "备注为空",
+      "error": null
+    },
+    {
+      "name": "COALESCE 三段链取第三段",
+      "row": {
+        "a": null,
+        "b": "",
+        "code": "AI_001"
+      },
+      "formula": "COALESCE([a], [b], [code])",
+      "expect": "AI_001",
+      "error": null
+    },
+    {
+      "name": "COALESCE 全空取兜底",
+      "row": {
+        "remark": null,
+        "remark2": null
+      },
+      "formula": "COALESCE([remark], [remark2], \"兜底\")",
+      "expect": "兜底",
+      "error": null
+    },
+    {
+      "name": "除数为 0",
+      "row": {
+        "amount": 100,
+        "qty": 0
+      },
+      "formula": "[amount] / [qty]",
+      "expect": null,
+      "error": "#DIV/0!"
+    },
+    {
+      "name": "表达式算出 0 作除数",
+      "row": {
+        "qty": 3
+      },
+      "formula": "10 / ([qty] - 3)",
+      "expect": null,
+      "error": "#DIV/0!"
+    },
+    {
+      "name": "文本参与乘法",
+      "row": {
+        "goods_name": "螺丝"
+      },
+      "formula": "[goods_name] * 2",
+      "expect": null,
+      "error": "#VALUE!"
+    },
+    {
+      "name": "文本参与减法",
+      "row": {
+        "goods_name": "螺丝",
+        "qty": 2
+      },
+      "formula": "[goods_name] - [qty]",
+      "expect": null,
+      "error": "#VALUE!"
+    },
+    {
+      "name": "文本进 ABS",
+      "row": {
+        "goods_name": "螺丝"
+      },
+      "formula": "ABS([goods_name])",
+      "expect": null,
+      "error": "#VALUE!"
+    },
+    {
+      "name": "未知函数",
+      "row": {},
+      "formula": "UNKNOWN(1)",
+      "expect": null,
+      "error": "#NAME?"
+    },
+    {
+      "name": "计算列自引用",
+      "row": {},
+      "formula": "[毛利]",
+      "expect": null,
+      "error": "#CYCLE",
+      "calcs": [
+        {
+          "id": "c1",
+          "name": "毛利",
+          "expression": "[毛利] * 1.1",
+          "format": "text"
+        }
+      ]
+    },
+    {
+      "name": "浮点尾差 0.1+0.2 显示 0.3",
+      "row": {},
+      "formula": "0.1 + 0.2",
+      "expect": 0.3,
+      "error": null
+    },
+    {
+      "name": "浮点尾差 金额乘税率",
+      "row": {
+        "amount": 24642
+      },
+      "formula": "ROUND([amount] * 1.13, 2)",
+      "expect": 27845.46,
+      "error": null
+    },
+    {
+      "name": "MIN 无参数",
+      "row": {},
+      "formula": "MIN()",
+      "expect": null,
+      "error": "#VALUE!"
+    },
+    {
+      "name": "MIN 跳过空值",
+      "row": {
+        "blank": null,
+        "qty": 5
+      },
+      "formula": "MIN([blank], [qty])",
+      "expect": 5,
+      "error": null
+    },
+    {
+      "name": "MID 起点超过长度",
+      "row": {},
+      "formula": "MID(\"abc\", 5, 2)",
+      "expect": "—",
+      "error": null
+    },
+    {
+      "name": "MID 起点小于 1 按 1 算",
+      "row": {},
+      "formula": "MID(\"abc\", 0, 2)",
+      "expect": "ab",
+      "error": null
+    },
+    {
+      "name": "日期归一 右侧未补零",
+      "row": {
+        "plan_time": "2025-07-02 00:00:00"
+      },
+      "formula": "[plan_time] > \"2025-7-1\"",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "日期归一 时间补零后相等",
+      "row": {
+        "plan_time": "2025-07-02 00:00:00"
+      },
+      "formula": "[plan_time] >= \"2025-7-2 0:0:0\"",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "不等号 <> 按文本",
+      "row": {},
+      "formula": "\"02\" <> 2",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "TRUE 按字面量参与判断",
+      "row": {},
+      "formula": "IF(TRUE, 1, 2)",
+      "expect": 1,
+      "error": null
+    },
+    {
+      "name": "FALSE 按字面量参与判断",
+      "row": {},
+      "formula": "NOT(FALSE)",
+      "expect": true,
+      "error": null
+    },
+    {
+      "name": "字符串里的方括号不当字段",
+      "row": {},
+      "formula": "\"[code]\"",
+      "expect": "[code]",
+      "error": null
+    },
+    {
+      "name": "IFS 取第一个成立的分支",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "IFS([qty] > 100, \"大\", [qty] > 10, \"中\")",
+      "expect": "中",
+      "error": null
+    },
+    {
+      "name": "IFS 全不成立返回空串",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "IFS([qty] > 100, \"大\", [qty] > 50, \"中\")",
+      "expect": null,
+      "error": null
+    },
+    {
+      "name": "IFS 只看命中的条件",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "IFS(TRUE, \"命中\", 1 / 0 > 1, \"不该算\")",
+      "expect": "命中",
+      "error": null
+    },
+    {
+      "name": "IFS 参数不成对报错",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "IFS(TRUE, 1, FALSE)",
+      "expect": null,
+      "error": "#VALUE!"
+    },
+    {
+      "name": "IFS 单个条件成立",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "IFS([status] = \"已发货\", \"已发\", [status] = \"作废\", \"废\")",
+      "expect": "已发",
+      "error": null
+    },
+    {
+      "name": "INT 正数向下取整",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "INT(3.9)",
+      "expect": 3,
+      "error": null
+    },
+    {
+      "name": "INT 负数向下取整",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "INT(-3.1)",
+      "expect": -4,
+      "error": null
+    },
+    {
+      "name": "INT 整数不变",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "INT(7)",
+      "expect": 7,
+      "error": null
+    },
+    {
+      "name": "INT 文本数字可取整",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "INT(\"12.7\")",
+      "expect": 12,
+      "error": null
+    },
+    {
+      "name": "INT 非数字报错",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "INT(\"abc\")",
+      "expect": null,
+      "error": "#VALUE!"
+    },
+    {
+      "name": "MOD 普通取余",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "MOD(13, 12)",
+      "expect": 1,
+      "error": null
+    },
+    {
+      "name": "MOD 被除数为 0",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "MOD(0, 5)",
+      "expect": 0,
+      "error": null
+    },
+    {
+      "name": "MOD 负数符号跟随被除数",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "MOD(-13, 12)",
+      "expect": -1,
+      "error": null
+    },
+    {
+      "name": "MOD 整除为 0",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "MOD(24, 12)",
+      "expect": 0,
+      "error": null
+    },
+    {
+      "name": "MOD 除数为 0 报错",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "MOD(5, 0)",
+      "expect": null,
+      "error": "#DIV/0!"
+    },
+    {
+      "name": "MOD 小数取余",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "MOD(5.5, 2)",
+      "expect": 1.5,
+      "error": null
+    },
+    {
+      "name": "TRIM 去首尾半角空格",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "TRIM([remark])",
+      "expect": "前后有空格",
+      "error": null
+    },
+    {
+      "name": "TRIM 中间空格保留",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "TRIM(\" a  b \")",
+      "expect": "a  b",
+      "error": null
+    },
+    {
+      "name": "TRIM 全角空格不动",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "TRIM(\"　a　\")",
+      "expect": "　a　",
+      "error": null
+    },
+    {
+      "name": "TRIM 全空格变空串",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "TRIM(\"   \")",
+      "expect": null,
+      "error": null
+    },
+    {
+      "name": "TRIM 空值当空串",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "TRIM([empty])",
+      "expect": null,
+      "error": null
+    },
+    {
+      "name": "SUBSTITUTE 全量替换",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "SUBSTITUTE(\"IN-IN-1\", \"IN\", \"入库\")",
+      "expect": "入库-入库-1",
+      "error": null
+    },
+    {
+      "name": "SUBSTITUTE 找不到原样返回",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "SUBSTITUTE([code], \"XX\", \"Y\")",
+      "expect": "IN202507280001",
+      "error": null
+    },
+    {
+      "name": "SUBSTITUTE 替换成空串等于删除",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "SUBSTITUTE(\"a-b-c\", \"-\", \"\")",
+      "expect": "abc",
+      "error": null
+    },
+    {
+      "name": "SUBSTITUTE 原内容为空报错",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "SUBSTITUTE(\"abc\", \"\", \"x\")",
+      "expect": null,
+      "error": "#VALUE!"
+    },
+    {
+      "name": "SUBSTITUTE 单字替换",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "SUBSTITUTE([status], \"发\", \"付\")",
+      "expect": "已付货",
+      "error": null
+    },
+    {
+      "name": "SUBSTITUTE 大小写敏感",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "SUBSTITUTE(\"AaA\", \"a\", \"b\")",
+      "expect": "AbA",
+      "error": null
+    },
+    {
+      "name": "VALUE 纯整数文本",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "VALUE(\"128\")",
+      "expect": 128,
+      "error": null
+    },
+    {
+      "name": "VALUE 负数带小数",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "VALUE(\"-1.25\")",
+      "expect": -1.25,
+      "error": null
+    },
+    {
+      "name": "VALUE 带空格可转",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "VALUE(\" 42 \")",
+      "expect": 42,
+      "error": null
+    },
+    {
+      "name": "VALUE 千分位报错",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "VALUE(\"1,000\")",
+      "expect": null,
+      "error": "#VALUE!"
+    },
+    {
+      "name": "VALUE 带单位报错",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "VALUE(\"12kg\")",
+      "expect": null,
+      "error": "#VALUE!"
+    },
+    {
+      "name": "VALUE 空文本报错",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "VALUE(\"\")",
+      "expect": null,
+      "error": "#VALUE!"
+    },
+    {
+      "name": "VALUE 数字原样返回",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "VALUE(7)",
+      "expect": 7,
+      "error": null
+    },
+    {
+      "name": "DAYS 相隔天数",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "DAYS([inbound_time], [plan_time])",
+      "expect": 26,
+      "error": null
+    },
+    {
+      "name": "DAYS 同一天为 0",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "DAYS(\"2025-07-02\", \"2025-07-02\")",
+      "expect": 0,
+      "error": null
+    },
+    {
+      "name": "DAYS 反向为负",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "DAYS(\"2025-07-01\", \"2025-07-03\")",
+      "expect": -2,
+      "error": null
+    },
+    {
+      "name": "DAYS 忽略时分秒",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "DAYS(\"2025-07-03 23:00:00\", \"2025-07-02 01:00:00\")",
+      "expect": 1,
+      "error": null
+    },
+    {
+      "name": "DAYS 非日期报错",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "DAYS(\"昨天\", \"2025-07-02\")",
+      "expect": null,
+      "error": "#VALUE!"
+    },
+    {
+      "name": "DAYS 跨月跨年",
+      "row": {
+        "qty": 13,
+        "amount": 112.999,
+        "code": "IN202507280001",
+        "remark": "  前后有空格  ",
+        "inbound_time": "2025-07-28 21:31:28",
+        "plan_time": "2025-07-02",
+        "status": "已发货",
+        "empty": ""
+      },
+      "formula": "DAYS(\"2026-01-01\", \"2025-12-31\")",
+      "expect": 1,
+      "error": null
+    },
+    {
+      "name": "两个字段挨着写给出拼接提示",
+      "row": {
+        "a": 1,
+        "b": 2
+      },
+      "formula": "[a][b]",
+      "expect": null,
+      "error": "#VALUE!"
+    },
+    {
+      "name": "用 & 拼接两个字段",
+      "row": {
+        "a": "A",
+        "b": "B"
+      },
+      "formula": "[a] & [b]",
+      "expect": "AB",
+      "error": null
+    },
+    {
+      "name": "方括号没有闭合时给中文提示",
+      "row": {
+        "a": 1
+      },
+      "formula": "[",
+      "expect": null,
+      "error": "#VALUE!"
+    },
+    {
+      "name": "VALUE 拒绝小数点后没有数字的文本",
+      "row": {
+        "a": 1
+      },
+      "formula": "VALUE(\"1.\")",
+      "expect": null,
+      "error": "#VALUE!"
+    },
+    {
+      "name": "MAX 全部参数为空时给 #NUM!",
+      "row": {
+        "a": 1
+      },
+      "formula": "MAX(\"\",\"\")",
+      "expect": null,
+      "error": "#NUM!"
+    }
+  ]
+}

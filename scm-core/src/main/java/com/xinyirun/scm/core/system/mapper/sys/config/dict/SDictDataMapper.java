@@ -26,72 +26,27 @@ import java.util.List;
 public interface
 SDictDataMapper extends BaseMapper<SDictDataEntity> {
 
-    String common_select = "  "
-        + "  SELECT                                                                 "
-        + "       t1.id,                                                            "
-        + "       t1.dict_type_id,                                                  "
-        + "       t1.sort,                                                          "
-        + "       t1.label,                                                         "
-        + "       t1.dict_value ,                                                   "
-        + "       t1.descr,                                                         "
-        + "       t1.code,                                                          "
-        + "       t1.is_del,                                                        "
-        + "       t1.c_id,                                                          "
-        + "       t1.c_time,                                                        "
-        + "       t1.u_id,                                                          "
-        + "       t1.u_time,                                                        "
-        + "       t1.extra1,                                                        "
-        + "       t1.extra2,                                                        "
-        + "       t1.extra3,                                                        "
-        + "       t1.extra4,                                                        "
-        + "       t1.dbversion,                                                     "
-        + "       t2.name  dictTypeName ,                                           "
-        + "       t2.code  dictTypeCode,                                            "
-        + "       t2.descr dict_type_descr,                                         "
-        + "       t2.is_del dictTypeIsdel,                                          "
-        + "       t3.max_sort,                                                      "
-        + "       t3.min_sort,                                                      "
-        + "       t1.dict_value as table_name,                                      "
-        + "       t1.label as table_comment,                                        "
-        + "       t1.extra1 as column_name,                                         "
-        + "       t1.extra2 as column_comment                                       "
-        + "  FROM                                                                   "
-        + "  	s_dict_data AS t1                                                   "
-        + "  	LEFT JOIN s_dict_type AS t2 ON t1.dict_type_id = t2.id              "
-        + "  	INNER JOIN (                                                        "
-        + "  		SELECT                                                          "
-        + "  			count(1) - 1 AS max_sort,                                   "
-        + "  			0 AS min_sort,                                              "
-        + "  			subt1.dict_type_id                                          "
-        + "  		FROM                                                            "
-        + "  			s_dict_data subt1                                           "
-        + "  		GROUP BY                                                        "
-        + "  			subt1.dict_type_id                                          "
-        + "  	) t3 ON t1.dict_type_id = t3.dict_type_id                           "
-        + "                                                                         "
-        ;
+    String common_select = """
+        SELECT t1.id, t1.dict_type_id, t1.sort, t1.label, t1.dict_value , t1.descr, t1.code,
+        t1.is_del, t1.c_id, t1.c_time, t1.u_id, t1.u_time, t1.extra1, t1.extra2, t1.extra3,
+        t1.extra4, t1.dbversion, t2.name dictTypeName , t2.code dictTypeCode, t2.descr dict_type_descr,
+        t2.is_del dictTypeIsdel, t3.max_sort, t3.min_sort, t1.dict_value as table_name, t1.label as table_comment,
+        t1.extra1 as column_name, t1.extra2 as column_comment
+        FROM s_dict_data AS t1
+        LEFT JOIN s_dict_type AS t2 ON t1.dict_type_id = t2.id
+        INNER JOIN (
+        SELECT count(1) - 1 AS max_sort, 0 AS min_sort, subt1.dict_type_id
+        FROM s_dict_data subt1
+        GROUP BY subt1.dict_type_id ) t3 ON t1.dict_type_id = t3.dict_type_id
+        """;
 
-    String common_select_export = "  "
-            + "  SELECT                                                                 "
-            + "       t1.sort,                                                          "
-            + "       t1.label,                                                         "
-            + "       t1.dict_value ,                                                   "
-            + "       if(t1.is_del, '已删除', '未删除') is_del,                            "
-            + "       t1.u_time,                                                        "
-            + "       t1.extra1,                                                        "
-            + "       t1.extra2,                                                        "
-            + "       t1.extra3,                                                        "
-            + "       t1.extra4,                                                        "
-            + "       t2.name  dictTypeName ,                                           "
-            + "       t2.code  dictTypeCode,                                            "
-            + "       t1.descr,                                                         "
-            + "       @row_num:= @row_num+ 1 as no                                      "
-            + "  FROM                                                                   "
-            + "  	s_dict_data AS t1                                                   "
-            + "  	LEFT JOIN s_dict_type AS t2 ON t1.dict_type_id = t2.id              "
-            + "   ,(select @row_num:=0) t3                                              "
-            + "                                                                         "
-            ;
+    String common_select_export = """
+        SELECT t1.sort, t1.label, t1.dict_value , if(t1.is_del, '已删除', '未删除') is_del, t1.u_time,
+        t1.extra1, t1.extra2, t1.extra3, t1.extra4, t2.name dictTypeName , t2.code dictTypeCode,
+        t1.descr, @row_num:= @row_num+ 1 as no
+        FROM s_dict_data AS t1
+        LEFT JOIN s_dict_type AS t2 ON t1.dict_type_id = t2.id ,(select @row_num:=0) t3
+        """;
 
     /**
      * 页面查询列表
@@ -99,14 +54,16 @@ SDictDataMapper extends BaseMapper<SDictDataEntity> {
      * @param searchCondition
      * @return
      */
-            @Select("    <script>    "
-        + common_select
-        + "  where true "
-        + "        <if test='p1.dictTypeCode != null and p1.dictTypeCode.length() > 0'> and t2.code like CONCAT('%', #{p1.dictTypeCode}, '%') </if> "
-        + "        <if test='p1.dictTypeName != null and p1.dictTypeName.length() > 0'> and t2.name like CONCAT('%', #{p1.dictTypeName}, '%') </if> "
-        + "        <if test='p1.label != null and p1.label.length() > 0'> and t1.label like CONCAT('%', #{p1.label}, '%') </if> "
-        + "        <if test='p1.is_del != null'> and t1.is_del = #{p1.is_del} </if> "
-        + "  </script>    ")
+            @Select("""
+                <script>
+                """ + common_select + """
+                where true
+                <if test='p1.dictTypeCode != null and p1.dictTypeCode.length() > 0'> and t2.code like CONCAT('%', #{p1.dictTypeCode}, '%') </if>
+                <if test='p1.dictTypeName != null and p1.dictTypeName.length() > 0'> and t2.name like CONCAT('%', #{p1.dictTypeName}, '%') </if>
+                <if test='p1.label != null and p1.label.length() > 0'> and t1.label like CONCAT('%', #{p1.label}, '%') </if>
+                <if test='p1.is_del != null'> and t1.is_del = #{p1.is_del} </if>
+                </script>
+                """)
     IPage<SDictDataVo> selectPage(Page page, @Param("p1") SDictDataVo searchCondition );
 
     /**
@@ -114,14 +71,16 @@ SDictDataMapper extends BaseMapper<SDictDataEntity> {
      * @param searchCondition
      * @return
      */
-        @Select("    <script>    "
-        + common_select
-        + "  where true "
-        + "        <if test='p1.dictTypeCode != null and p1.dictTypeCode.length() > 0'> and t2.code like CONCAT('%', #{p1.dictTypeCode}, '%') </if> "
-        + "        <if test='p1.dictTypeName != null and p1.dictTypeName.length() > 0'> and t2.name like CONCAT('%', #{p1.dictTypeName}, '%') </if> "
-        + "        <if test='p1.label != null and p1.label.length() > 0'> and t1.label like CONCAT('%', #{p1.label}, '%') </if> "
-        + "        <if test='p1.is_del != null'> and t2.is_del = #{p1.is_del} </if> "
-        + "  </script>    ")
+        @Select("""
+            <script>
+            """ + common_select + """
+            where true
+            <if test='p1.dictTypeCode != null and p1.dictTypeCode.length() > 0'> and t2.code like CONCAT('%', #{p1.dictTypeCode}, '%') </if>
+            <if test='p1.dictTypeName != null and p1.dictTypeName.length() > 0'> and t2.name like CONCAT('%', #{p1.dictTypeName}, '%') </if>
+            <if test='p1.label != null and p1.label.length() > 0'> and t1.label like CONCAT('%', #{p1.label}, '%') </if>
+            <if test='p1.is_del != null'> and t2.is_del = #{p1.is_del} </if>
+            </script>
+            """)
     List<SDictDataVo> select(@Param("p1") SDictDataVo searchCondition );
 
     /**
@@ -129,13 +88,13 @@ SDictDataMapper extends BaseMapper<SDictDataEntity> {
      * @param searchCondition
      * @return
      */
-    @Select("    <script>    "
-        + common_select
-        + "  where t1.id in "
-        + "        <foreach collection='p1' item='item' index='index' open='(' separator=',' close=')'>    "
-        + "         #{item.id}  "
-        + "        </foreach>    "
-        + "  </script>    ")
+    @Select("""
+        <script>
+        """ + common_select + """
+        where t1.id in
+        <foreach collection='p1' item='item' index='index' open='(' separator=',' close=')'> #{item.id} </foreach>
+        </script>
+        """)
     List<SDictDataVo> selectIdsIn(@Param("p1") List<SDictDataVo> searchCondition );
 
     /**
@@ -143,14 +102,16 @@ SDictDataMapper extends BaseMapper<SDictDataEntity> {
      * @param dict_value
      * @return
      */
-            @Select("    <script>    "
-        + " select t.* "
-        + "   from s_dict_data t "
-        + "  where true "
-        + "    and t.dict_value =  #{p1}  "
-        + "    and t.dict_type_id =  #{p2}  "
-        + "        <if test='p3 != null'> and t.id != #{p3} </if> "
-        + "  </script>    ")
+            @Select("""
+                <script>
+                select t.*
+                from s_dict_data t
+                where true
+                and t.dict_value = #{p1}
+                and t.dict_type_id = #{p2}
+                <if test='p3 != null'> and t.id != #{p3} </if>
+                </script>
+                """)
     List<SDictDataEntity> selectByDictValue(@Param("p1") String dict_value, @Param("p2") Long dict_type_id, @Param("p3") Long equal_id);
 
     /**
@@ -158,14 +119,16 @@ SDictDataMapper extends BaseMapper<SDictDataEntity> {
      * @param label
      * @return
      */
-        @Select("    <script>    "
-        + " select t.* "
-        + "   from s_dict_data t "
-        + "  where true "
-        + "    and t.label =  #{p1}                    "
-        + "    and t.dict_type_id =  #{p2}             "
-        + "        <if test='p3 != null'> and t.id  =  #{p3} </if> "
-        + "  </script>    ")
+        @Select("""
+            <script>
+            select t.*
+            from s_dict_data t
+            where true
+            and t.label = #{p1}
+            and t.dict_type_id = #{p2}
+            <if test='p3 != null'> and t.id = #{p3} </if>
+            </script>
+            """)
     List<SDictDataEntity> selectByLabel(@Param("p1") String label, @Param("p2") Long dict_type_id, @Param("p3") Long equal_id);
 
     /**
@@ -173,22 +136,20 @@ SDictDataMapper extends BaseMapper<SDictDataEntity> {
      * @param id
      * @return
      */
-    @Select("    "
-        + common_select
-        + "  where t1.id =  #{p1}"
-        + "      ")
+    @Select(" " + common_select + """
+        where t1.id = #{p1}
+        """)
     SDictDataVo selectId(@Param("p1") Long id);
 
     /**
      * 获取排序最大序号
      */
-    @Select("    "
-        + "   SELECT  "
-        + "     (MAX(IFNULL(t.sort, 0)) + 1) AS sort "
-        + "     FROM s_dict_data t "
-        + "    WHERE t.dict_type_id =  #{p1}"
-        + " GROUP BY t.dict_type_id"
-        + "      ")
+    @Select("""
+        SELECT (MAX(IFNULL(t.sort, 0)) + 1) AS sort
+        FROM s_dict_data t
+        WHERE t.dict_type_id = #{p1}
+        GROUP BY t.dict_type_id
+        """)
     SDictDataEntity getSortNum(@Param("p1") Long dict_type_id);
 
     /**
@@ -196,16 +157,17 @@ SDictDataMapper extends BaseMapper<SDictDataEntity> {
      * @param searchCondition
      * @return
      */
-            @Select("    <script>    "
-            + common_select
-            + "  where true "
-            + "        <if test='p1.dictTypeCode != null and p1.dictTypeCode.length() > 0'> and t2.code like CONCAT('%', #{p1.dictTypeCode}, '%') </if> "
-            + "        <if test='p1.dictTypeName != null and p1.dictTypeName.length() > 0'> and t2.name like CONCAT('%', #{p1.dictTypeName}, '%') </if> "
-            + "        <if test='p1.table_name != null and p1.table_name.length() > 0'> and t1.dict_value = #{p1.table_name} </if> "
-            + "        <if test='p1.is_del != null'> and t2.is_del = #{p1.is_del} </if> "
-            + "        and (t2.code = '" + DictConstant.DICT_SYS_TABLE_TYPE + "') "
-            + "  order by t1.sort "
-            + "  </script>    ")
+            @Select("""
+                <script>
+                """ + common_select + """
+                where true
+                <if test='p1.dictTypeCode != null and p1.dictTypeCode.length() > 0'> and t2.code like CONCAT('%', #{p1.dictTypeCode}, '%') </if>
+                <if test='p1.dictTypeName != null and p1.dictTypeName.length() > 0'> and t2.name like CONCAT('%', #{p1.dictTypeName}, '%') </if>
+                <if test='p1.table_name != null and p1.table_name.length() > 0'> and t1.dict_value = #{p1.table_name} </if>
+                <if test='p1.is_del != null'> and t2.is_del = #{p1.is_del} </if> and (t2.code = '\
+                """ + DictConstant.DICT_SYS_TABLE_TYPE + """
+                ')   order by t1.sort   </script>
+                """)
     List<SDictDataVo> selectColumnComment(@Param("p1") SDictDataVo searchCondition );
 
     /**
@@ -213,13 +175,13 @@ SDictDataMapper extends BaseMapper<SDictDataEntity> {
      * @param searchConditionList
      * @return
      */
-    @Select("    <script>    "
-            + common_select_export
-            + "  where t1.id in "
-            + "        <foreach collection='p1' item='item' index='index' open='(' separator=',' close=')'>    "
-            + "         #{item.id}  "
-            + "        </foreach>    "
-            + "  </script>    ")
+    @Select("""
+        <script>
+        """ + common_select_export + """
+        where t1.id in
+        <foreach collection='p1' item='item' index='index' open='(' separator=',' close=')'> #{item.id} </foreach>
+        </script>
+        """)
     List<SDictDataExportVo> selectListExport(@Param("p1") List<SDictDataVo> searchConditionList);
 
     /**
@@ -227,25 +189,34 @@ SDictDataMapper extends BaseMapper<SDictDataEntity> {
      * @param searchCondition
      * @return
      */
-        @Select("    <script>    "
-            + common_select_export
-            + "  where true "
-            + "        <if test='p1.dictTypeCode != null and p1.dictTypeCode.length() > 0'> and t2.code like CONCAT('%', #{p1.dictTypeCode}, '%') </if> "
-            + "        <if test='p1.dictTypeName != null and p1.dictTypeName.length() > 0'> and t2.name like CONCAT('%', #{p1.dictTypeName}, '%') </if> "
-            + "        <if test='p1.label != null and p1.label.length() > 0'> and t1.label like CONCAT('%', #{p1.label}, '%') </if> "
-            + "        <if test='p1.is_del != null'> and t2.is_del = #{p1.is_del} </if> "
-            + "  </script>    ")
+        @Select("""
+            <script>
+            """ + common_select_export + """
+            where true
+            <if test='p1.dictTypeCode != null and p1.dictTypeCode.length() > 0'> and t2.code like CONCAT('%', #{p1.dictTypeCode}, '%') </if>
+            <if test='p1.dictTypeName != null and p1.dictTypeName.length() > 0'> and t2.name like CONCAT('%', #{p1.dictTypeName}, '%') </if>
+            <if test='p1.label != null and p1.label.length() > 0'> and t1.label like CONCAT('%', #{p1.label}, '%') </if>
+            <if test='p1.is_del != null'> and t2.is_del = #{p1.is_del} </if>
+            </script>
+            """)
     List<SDictDataExportVo> selectAllExport(@Param("p1") SDictDataVo searchCondition);
 
-    @Select("    "
-            + " select t.*  from s_dict_data t "
-            + "  where true "
-            + "    and t.code = #{p1} and t.label = #{p2} "
-            + "      ")
+    @Select("""
+        select t.*
+        from s_dict_data t
+        where true
+        and t.code = #{p1}
+        and t.label = #{p2}
+        """)
     SDictDataEntity selectByCodeAndLabel(@Param("p1") String code,@Param("p2") String label);
 
 
-    @Select(" select t.*  from s_dict_data t where true and t.code = #{p1}")
+    @Select("""
+        select t.*
+        from s_dict_data t
+        where true
+        and t.code = #{p1}
+        """)
     List<SDictDataExportVo> selectByCode(@Param("p1") String code);
 
     /**
@@ -254,13 +225,14 @@ SDictDataMapper extends BaseMapper<SDictDataEntity> {
      * @param dict_value
      * @return
      */
-    @Select("    "
-        + " select t.*  from s_dict_data t "
-        + "  where true "
-        + "    and t.code = #{code} "
-        + "    and t.dict_value = #{dict_value} "
-        + "    and t.is_del = false "
-        + "      ")
+    @Select("""
+        select t.*
+        from s_dict_data t
+        where true
+        and t.code = #{code}
+        and t.dict_value = #{dict_value}
+        and t.is_del = false
+        """)
     SDictDataVo getDetailByCodeAndDictValue(@Param("code") String code, @Param("dict_value") String dict_value) ;
 
     /**
@@ -269,13 +241,14 @@ SDictDataMapper extends BaseMapper<SDictDataEntity> {
      * @param dict_value
      * @return
      */
-    @Select("    "
-            + " select t.*  from s_dict_data t "
-            + "  where true "
-            + "    and t.code = #{code} "
-            + "    and t.label = #{label} "
-            + "    and t.is_del = false "
-            + "      ")
+    @Select("""
+        select t.*
+        from s_dict_data t
+        where true
+        and t.code = #{code}
+        and t.label = #{label}
+        and t.is_del = false
+        """)
     SDictDataVo getDetailByCodeAndDictLabel(@Param("code") String code, @Param("label") String label) ;
 
     /**
@@ -288,14 +261,34 @@ SDictDataMapper extends BaseMapper<SDictDataEntity> {
      * @param dictTypeIds 字典类型 id 集合
      * @return 明细，每行带所属字典类型 id
      */
-    @Select("   <script>   "
-        + " select t.dict_type_id, t.dict_value, t.label, t.descr, t.is_del, t.sort, t.u_time "
-        + "   from s_dict_data t "
-        + "  where t.dict_type_id in "
-        + "        <foreach collection='p1' item='item' open='(' separator=',' close=')'>    "
-        + "         #{item}  "
-        + "        </foreach>    "
-        + "  order by t.dict_type_id, t.sort "
-        + "  </script>    ")
+    @Select("""
+        <script>
+        select t.dict_type_id, t.code, t.dict_value, t.label, t.descr, t.is_del, t.sort, t.extra1,
+        t.extra2, t.extra3, t.extra4, t.u_time
+        from s_dict_data t
+        where t.dict_type_id in
+        <foreach collection='p1' item='item' open='(' separator=',' close=')'> #{item} </foreach> order by t.dict_type_id, t.sort
+        </script>
+        """)
     List<SDictDataVo> selectItemsByDictTypeIds(@Param("p1") List<Long> dictTypeIds);
+
+    /**
+     * 取键值明细表自身的列清单，导出弹窗的明细字段按表结构动态生成
+     *
+     * 必须限定 table_schema = database()：项目按租户切换数据源，同一个实例上多个库都有一份
+     * s_dict_data，只按表名查会把别的库的同名列一起带出来，列注释还可能不一样。
+     * 排除主键、关联字段与审计字段，这些列不对页面开放导出；按列在表里的定义顺序返回，
+     * 与列注释一起给页面做表头。
+     *
+     * @return 列名与列注释，顺序即列的定义顺序
+     */
+    @Select("""
+        select column_name, column_comment
+        from information_schema.columns
+        where table_schema = database()
+        and table_name = 's_dict_data'
+        and column_name not in ('id', 'dict_type_id', 'c_id', 'c_time', 'u_id', 'dbversion')
+        order by ordinal_position
+        """)
+    List<SDictDataVo> selectTableColumns();
 }

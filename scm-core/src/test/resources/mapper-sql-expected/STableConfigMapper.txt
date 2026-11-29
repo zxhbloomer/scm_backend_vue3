@@ -1,0 +1,3 @@
+get => SELECT * FROM s_table_config t1 WHERE TRUE AND t1.page_code = #{p1.page_code,jdbcType=VARCHAR}
+lockByPageCode => SELECT t1.id FROM s_table_config t1 WHERE TRUE AND t1.page_code = #{pageCode,jdbcType=VARCHAR} FOR UPDATE
+selectPageList => SELECT t.id, t.`code`, t.`name`, t.page_code, t.c_time, t.u_time, t1.name c_name, t2.name u_name FROM s_table_config t LEFT JOIN m_staff t1 ON t.c_id = t1.id LEFT JOIN m_staff t2 ON t.u_id = t2.id WHERE (t.`name` like concat('%', #{p1.name}, '%') or #{p1.name} is null or #{p1.name} = '') AND (t.page_code like concat('%', #{p1.page_code}, '%') or #{p1.page_code} is null or #{p1.page_code} = '')

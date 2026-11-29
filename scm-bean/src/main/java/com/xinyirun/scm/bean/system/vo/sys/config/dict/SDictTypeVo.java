@@ -1,6 +1,7 @@
 package com.xinyirun.scm.bean.system.vo.sys.config.dict;
 
 import com.xinyirun.scm.bean.system.ao.fs.UploadFileResultAo;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.xinyirun.scm.bean.system.vo.common.condition.PageCondition;
 
@@ -87,4 +88,20 @@ public class SDictTypeVo extends UploadFileResultAo implements Serializable {
      * 换页条件
      */
     private PageCondition pageCondition;
+
+    /**
+     * 要按哪个自定义列排序：该列的 column_name，由前端列设置里选中的列带过来
+     */
+    private String calcColumn;
+
+    /**
+     * 计算列排序内容，形如 {@code 含税金额:desc}；后端据此编译成排序子句，前端不传则整表按默认排序
+     */
+    private String calcSort;
+
+    /**
+     * 计算列排序编译出来的 SQL 片段，只参与排序语句，不出参也不接受外部直接传值
+     */
+    @JsonIgnore
+    private String calcSortSql;
 }

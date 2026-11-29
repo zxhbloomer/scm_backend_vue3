@@ -24,30 +24,41 @@ public interface STableConfigMapper extends BaseMapper<STableConfigEntity> {
     /**
      * 查看页面查询列表
      */
-    @Select("    "
-            + "		SELECT                                                                                             "
-            + "         *                                                                                              "
-            + "		FROM                                                                                               "
-            + "			s_table_config t1                                                                              "
-            + "			WHERE TRUE                                                                                     "
-            + "         AND t1.page_code = #{p1.page_code,jdbcType=VARCHAR}                                            "
-            + "      ")
+    @Select("""
+        SELECT *
+        FROM s_table_config t1
+        WHERE TRUE
+        AND t1.page_code = #{p1.page_code,jdbcType=VARCHAR}
+        """)
     STableConfigVo get(@Param("p1") STableColumnConfigVo searchCondition);
 
-    @Select("SELECT                                                                                                    "
-            + "    t.id,                                                                                               "
-            + "    t.`code`,                                                                                           "
-            + "    t.`name`,                                                                                           "
-            + "    t.page_code,                                                                                        "
-            + "    t.c_time,                                                                                           "
-            + "    t.u_time,                                                                                           "
-            + "    t1.name c_name,                                                                                     "
-            + "    t2.name u_name                                                                                      "
-            + "  FROM s_table_config t                                                                                 "
-            + "  LEFT JOIN m_staff t1 ON t.c_id = t1.id                                                                "
-            + "  LEFT JOIN m_staff t2 ON t.u_id = t2.id                                                                "
-            + "  WHERE (t.`name` like concat('%', #{p1.name}, '%') or #{p1.name} is null or #{p1.name} = '')           "
-            + "  AND (t.page_code like concat('%', #{p1.page_code}, '%') or #{p1.page_code} is null or #{p1.page_code} = '')"
-    )
+    /**
+     * 按页面标识锁住登记行，保存与重置时把同一页的写入排成队列。
+     *
+     * <p>只在事务内调用，锁随事务结束释放；不同页面取的是不同行，互不影响。
+     */
+    @Select("""
+        SELECT
+            t1.id
+        FROM
+            s_table_config t1
+        WHERE TRUE
+            AND t1.page_code = #{pageCode,jdbcType=VARCHAR}
+        FOR UPDATE
+        """)
+    Long lockByPageCode(@Param("pageCode") String pageCode);
+
+    @Select("""
+        SELECT t.id, t.`code`, t.`name`, t.page_code, t.c_time, t.u_time, t1.name c_name, t2.name u_name
+        FROM s_table_config t
+        LEFT JOIN m_staff t1 ON t.c_id = t1.id
+        LEFT JOIN m_staff t2 ON t.u_id = t2.id
+        WHERE (t.`name` like concat('%', #{p1.name}, '%')
+        or #{p1.name} is null
+        or #{p1.name} = '')
+        AND (t.page_code like concat('%', #{p1.page_code}, '%')
+        or #{p1.page_code} is null
+        or #{p1.page_code} = '')
+        """)
     IPage<STableConfigVo> selectPageList(Page<STableConfigVo> page, @Param("p1") STableConfigVo param);
 }

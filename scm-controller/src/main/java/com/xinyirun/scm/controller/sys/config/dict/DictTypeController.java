@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.xinyirun.scm.bean.entity.sys.config.dict.SDictTypeEntity;
 import com.xinyirun.scm.bean.system.ao.result.JsonResultAo;
 import com.xinyirun.scm.bean.system.result.utils.v1.ResultUtil;
+import com.xinyirun.scm.bean.system.vo.common.export.ExportFieldItemVo;
+import com.xinyirun.scm.bean.system.vo.common.export.ExportFieldVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictDataVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeExportConfigVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeExportVo;
@@ -32,6 +34,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.File;
 import java.io.IOException;
@@ -76,13 +81,14 @@ public class DictTypeController extends SystemBaseController {
     /** 导出时间列的显示格式 */
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
-    /** 主表可导出的字段键，生成表头与记录偏好都只认这一组 */
-    private static final Set<String> MAIN_FIELD_KEYS =
-            Set.of("code", "name", "items", "descr", "status", "uTime");
+    /** 列配置里取不到编码列表头时的兜底文字 */
+    private static final String CODE_TITLE_FALLBACK = "字典类型编码";
 
-    /** 键值明细可导出的字段键 */
-    private static final Set<String> ITEM_FIELD_KEYS =
-            Set.of("dictValue", "label", "sort", "detailDescr", "detailStatus", "detailUTime");
+    /** 导出摘要在响应头里的名字，值是「主表条数|明细条数|数据行数」 */
+    private static final String EXPORT_SUMMARY_HEADER = "wms-export-summary";
+
+    /** 把数据对象转成按字段名取值的 Map，导出列由列配置决定，取值按字段名走 */
+    private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder().build();
 
 //    @SysLogAnnotion("根据参数id，获取字典主表信息")
 //    // @ApiOperation(value = "根据参数id，获取字典主表信息")
@@ -256,6 +262,19 @@ public class DictTypeController extends SystemBaseController {
     }
 
     /**
+     * 取导出弹窗可选的字段清单。
+     *
+     * 页面编码由后端写死，不接受前端传参：导出字段的来源是本页列配置与明细表结构，
+     * 做成通用接口会把别的页面的操作列也当成可导出字段。
+     */
+    @SysLogAnnotion("取字典类型页导出可选的字段清单")
+    @PostMapping("/export_fields")
+    @ResponseBody
+    public ResponseEntity<JsonResultAo<ExportFieldVo>> exportFields() {
+        return ResponseEntity.ok().body(ResultUtil.OK(isDictTypeService.exportFields()));
+    }
+
+    /**
      * 按弹窗里选好的范围、字段与子数据集方式生成导出文件。
      *
      * 导出前先把这次的偏好记到页面设置里，记录失败不影响文件生成。
@@ -272,8 +291,28 @@ public class DictTypeController extends SystemBaseController {
         if (!"multiSheet".equals(strategy) && !"flat".equals(strategy)) {
             throw new BusinessException("子数据集导出方式只能是多 Sheet 工作簿或平铺宽表");
         }
-        List<String> mainFieldKeys = filterFieldKeys(exportConfig.getMainFields(), MAIN_FIELD_KEYS);
-        List<String> itemFieldKeys = filterFieldKeys(exportConfig.getItemFields(), ITEM_FIELD_KEYS);
+        // 字段清单由服务层按列配置与明细表结构算出来，弹窗能勾的与这里肯收的是同一个集合
+        ExportFieldVo exportFields = isDictTypeService.exportFields();
+        // 主表只收可见、且后端取得到值的列：隐藏列即便提交上来也不导出
+        Map<String, String> mainFieldTitles = new LinkedHashMap<>();
+        for (ExportFieldItemVo field : exportFields.getMainFields()) {
+            if (!Boolean.TRUE.equals(field.getHidden()) && Boolean.TRUE.equals(field.getExportable())) {
+                mainFieldTitles.put(field.getKey(), field.getLabel());
+            }
+        }
+        Map<String, String> itemFieldTitles = new LinkedHashMap<>();
+        for (ExportFieldItemVo field : exportFields.getItemFields()) {
+            itemFieldTitles.put(field.getKey(), field.getLabel());
+        }
+        List<String> mainFieldKeys = filterFieldKeys(exportConfig.getMainFields(), mainFieldTitles.keySet());
+        List<String> itemFieldKeys = filterFieldKeys(exportConfig.getItemFields(), itemFieldTitles.keySet());
+        // 编码列的表头取列配置里 code 行的 label，多 Sheet 第二张与平铺补的那一列都用同一个来源
+        String codeTitle = CODE_TITLE_FALLBACK;
+        for (ExportFieldItemVo field : exportFields.getMainFields()) {
+            if ("code".equals(field.getKey()) && StringUtils.isNotEmpty(field.getLabel())) {
+                codeTitle = field.getLabel();
+            }
+        }
         if (mainFieldKeys.isEmpty() && itemFieldKeys.isEmpty()) {
             throw new BusinessException("请至少选择一个导出字段");
         }
@@ -312,39 +351,48 @@ public class DictTypeController extends SystemBaseController {
 
         List<String> mainTitles = new ArrayList<>();
         for (String key : mainFieldKeys) {
-            String title = mainFieldTitle(key);
-            if (title != null) {
-                mainTitles.add(title);
-            }
+            mainTitles.add(mainFieldTitles.get(key));
         }
         List<String> itemTitles = new ArrayList<>();
         for (String key : itemFieldKeys) {
-            String title = itemFieldTitle(key);
-            if (title != null) {
-                itemTitles.add(title);
-            }
+            itemTitles.add(itemFieldTitles.get(key));
         }
 
+        // 真正写进工作表的数据行数，摘要头的第三段用它
+        int dataRowCount;
         if ("flat".equals(strategy)) {
             // 平铺宽表：每行一条键值明细，主表信息重复展开；没有明细的字典类型也留一行。
-            List<String> flatTitles = new ArrayList<>(mainTitles);
+            // 主表一个字段都没勾时补一列编码，否则每行看不出属于哪个字典类型。
+            List<String> flatTitles = new ArrayList<>();
+            if (mainFieldKeys.isEmpty()) {
+                flatTitles.add(codeTitle);
+            }
+            flatTitles.addAll(mainTitles);
             for (String title : itemTitles) {
                 flatTitles.add("明细·" + title);
             }
             List<List<Object>> flatRows = new ArrayList<>();
             for (SDictTypeVo row : mainList) {
-                List<Object> mainCells = mainFieldCells(row, mainFieldKeys, dataMap);
+                List<Object> mainCells = rowCells(mainRow(row, dataMap), mainFieldKeys);
                 List<SDictDataVo> items = dataMap.get(row.getId());
                 if (items == null || items.isEmpty()) {
-                    List<Object> flatRow = new ArrayList<>(mainCells);
-                    for (int i = 0; i < itemTitles.size(); i++) {
+                    List<Object> flatRow = new ArrayList<>();
+                    if (mainFieldKeys.isEmpty()) {
+                        flatRow.add(row.getCode() == null ? "" : row.getCode());
+                    }
+                    flatRow.addAll(mainCells);
+                    for (int i = 0; i < itemFieldKeys.size(); i++) {
                         flatRow.add("");
                     }
                     flatRows.add(flatRow);
                 } else {
                     for (SDictDataVo item : items) {
-                        List<Object> flatRow = new ArrayList<>(mainCells);
-                        flatRow.addAll(itemFieldCells(item, itemFieldKeys));
+                        List<Object> flatRow = new ArrayList<>();
+                        if (mainFieldKeys.isEmpty()) {
+                            flatRow.add(row.getCode() == null ? "" : row.getCode());
+                        }
+                        flatRow.addAll(mainCells);
+                        flatRow.addAll(rowCells(itemRow(item), itemFieldKeys));
                         flatRows.add(flatRow);
                     }
                 }
@@ -352,22 +400,23 @@ public class DictTypeController extends SystemBaseController {
             sheetNames.add("字典类型明细平铺");
             headers.add(flatTitles);
             sheetRows.add(flatRows);
+            dataRowCount = flatRows.size();
         } else {
             // 多 Sheet：第一张放主表，第二张放全部键值明细，首列用字典类型编码关联。
             List<List<Object>> mainRows = new ArrayList<>();
             for (SDictTypeVo row : mainList) {
-                mainRows.add(mainFieldCells(row, mainFieldKeys, dataMap));
+                mainRows.add(rowCells(mainRow(row, dataMap), mainFieldKeys));
             }
             sheetNames.add("字典类型主表");
             headers.add(mainTitles);
             sheetRows.add(mainRows);
 
             // 明细字段一个都没勾选时不建第二张表，否则会多出一张只有关联编码列的页签。
-            if (!itemTitles.isEmpty()) {
+            List<List<Object>> detailRows = new ArrayList<>();
+            if (!itemFieldKeys.isEmpty()) {
                 List<String> detailTitles = new ArrayList<>();
-                detailTitles.add("字典类型编码");
+                detailTitles.add(codeTitle);
                 detailTitles.addAll(itemTitles);
-                List<List<Object>> detailRows = new ArrayList<>();
                 for (SDictTypeVo row : mainList) {
                     List<SDictDataVo> items = dataMap.get(row.getId());
                     if (items == null) {
@@ -376,7 +425,7 @@ public class DictTypeController extends SystemBaseController {
                     for (SDictDataVo item : items) {
                         List<Object> detailRow = new ArrayList<>();
                         detailRow.add(row.getCode() == null ? "" : row.getCode());
-                        detailRow.addAll(itemFieldCells(item, itemFieldKeys));
+                        detailRow.addAll(rowCells(itemRow(item), itemFieldKeys));
                         detailRows.add(detailRow);
                     }
                 }
@@ -384,118 +433,56 @@ public class DictTypeController extends SystemBaseController {
                 headers.add(detailTitles);
                 sheetRows.add(detailRows);
             }
+            dataRowCount = detailRows.size();
         }
 
         // 4、记下这次的偏好，失败只记日志，文件照常生成。
         saveExportSetting(exportConfig, scope, strategy, mainFieldKeys, itemFieldKeys);
 
+        // 5、导出摘要要在写文件之前放进响应头，弹窗用它显示条数；下载方法只加自己的头，不会清掉这个头
+        response.setHeader(EXPORT_SUMMARY_HEADER,
+                mainList.size() + "|" + dataList.size() + "|" + dataRowCount);
+
         ExcelUtil.writeSheets("字典主表数据导出", sheetNames, headers, sheetRows, response);
     }
 
     /**
-     * 主表字段键对应的中文表头；返回空表示不认识的键，导出时跳过。
+     * 把一条数据转成按字段名取值的 Map，列配置里登记了哪个字段就取哪个字段。
      */
-    private String mainFieldTitle(String key) {
-        switch (key) {
-            case "code":
-                return "字典类型编码";
-            case "name":
-                return "字典类型名称";
-            case "items":
-                return "键值预览";
-            case "descr":
-                return "说明";
-            case "status":
-                return "启用状态";
-            case "uTime":
-                return "更新时间";
-            default:
-                return null;
-        }
+    private Map<String, Object> toRow(Object data) {
+        return OBJECT_MAPPER.convertValue(data, new TypeReference<Map<String, Object>>() {});
     }
 
     /**
-     * 明细字段键对应的中文表头；返回空表示不认识的键，导出时跳过。
+     * 主表一行的取值：数据行自带的字段直接取，
+     * 键值预览与启用状态是页面算出来的列、更新时间要按固定格式输出，这三列另算。
      */
-    private String itemFieldTitle(String key) {
-        switch (key) {
-            case "dictValue":
-                return "字典键值";
-            case "label":
-                return "字典标签";
-            case "sort":
-                return "排序";
-            case "detailDescr":
-                return "说明";
-            case "detailStatus":
-                return "状态";
-            case "detailUTime":
-                return "更新时间";
-            default:
-                return null;
-        }
+    private Map<String, Object> mainRow(SDictTypeVo row, Map<Long, List<SDictDataVo>> dataMap) {
+        Map<String, Object> values = toRow(row);
+        values.put("items", buildItemsText(dataMap.get(row.getId())));
+        values.put("status", Boolean.TRUE.equals(row.getIs_del()) ? "已停用" : "正常生效");
+        values.put("u_time", formatTime(row.getU_time()));
+        return values;
     }
 
     /**
-     * 取一行主表的单元格值，顺序与勾选的字段键一致。
+     * 键值明细一行的取值：是否删除换成文字、更新时间按固定格式输出，其余字段直接取。
      */
-    private List<Object> mainFieldCells(SDictTypeVo row, List<String> keys, Map<Long, List<SDictDataVo>> dataMap) {
+    private Map<String, Object> itemRow(SDictDataVo item) {
+        Map<String, Object> values = toRow(item);
+        values.put("is_del", Boolean.TRUE.equals(item.getIs_del()) ? "已删除" : "正常");
+        values.put("u_time", formatTime(item.getU_time()));
+        return values;
+    }
+
+    /**
+     * 按勾选的字段顺序取出这一行的单元格值，取不到值写空串，避免表格里出现 null。
+     */
+    private List<Object> rowCells(Map<String, Object> values, List<String> keys) {
         List<Object> cells = new ArrayList<>();
         for (String key : keys) {
-            switch (key) {
-                case "code":
-                    cells.add(row.getCode() == null ? "" : row.getCode());
-                    break;
-                case "name":
-                    cells.add(row.getName() == null ? "" : row.getName());
-                    break;
-                case "items":
-                    cells.add(buildItemsText(dataMap.get(row.getId())));
-                    break;
-                case "descr":
-                    cells.add(row.getDescr() == null ? "" : row.getDescr());
-                    break;
-                case "status":
-                    cells.add(Boolean.TRUE.equals(row.getIs_del()) ? "已停用" : "正常生效");
-                    break;
-                case "uTime":
-                    cells.add(formatTime(row.getU_time()));
-                    break;
-                default:
-                    break;
-            }
-        }
-        return cells;
-    }
-
-    /**
-     * 取一行键值明细的单元格值，顺序与勾选的字段键一致。
-     */
-    private List<Object> itemFieldCells(SDictDataVo item, List<String> keys) {
-        List<Object> cells = new ArrayList<>();
-        for (String key : keys) {
-            switch (key) {
-                case "dictValue":
-                    cells.add(item.getDict_value() == null ? "" : item.getDict_value());
-                    break;
-                case "label":
-                    cells.add(item.getLabel() == null ? "" : item.getLabel());
-                    break;
-                case "sort":
-                    cells.add(item.getSort() == null ? "" : item.getSort());
-                    break;
-                case "detailDescr":
-                    cells.add(item.getDescr() == null ? "" : item.getDescr());
-                    break;
-                case "detailStatus":
-                    cells.add(Boolean.TRUE.equals(item.getIs_del()) ? "已删除" : "正常");
-                    break;
-                case "detailUTime":
-                    cells.add(formatTime(item.getU_time()));
-                    break;
-                default:
-                    break;
-            }
+            Object value = values.get(key);
+            cells.add(value == null ? "" : value);
         }
         return cells;
     }
@@ -541,8 +528,14 @@ public class DictTypeController extends SystemBaseController {
             return result;
         }
         for (String key : keys) {
-            if (key != null && allowed.contains(key)) {
+            if (key == null) {
+                continue;
+            }
+            if (allowed.contains(key)) {
                 result.add(key);
+            } else {
+                // 清单里没有的键不导出，留一条日志便于排查两边清单不一致
+                log.warn("字典类型导出收到清单外的字段键，已忽略：{}", key);
             }
         }
         return result;

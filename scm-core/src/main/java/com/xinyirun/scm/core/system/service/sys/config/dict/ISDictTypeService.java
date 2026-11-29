@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.spring.service.IService;
 import com.xinyirun.scm.bean.entity.sys.config.dict.SDictTypeEntity;
 import com.xinyirun.scm.bean.system.ao.result.InsertResultAo;
 import com.xinyirun.scm.bean.system.ao.result.UpdateResultAo;
+import com.xinyirun.scm.bean.system.vo.common.export.ExportFieldVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeExportVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeStatisticsVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeVo;
@@ -127,4 +128,15 @@ public interface ISDictTypeService extends IService<SDictTypeEntity> {
      * @return 是否清理成功
      */
     boolean refreshCache();
+
+    /**
+     * 取导出弹窗用的字段清单：字典类型主表一组、字典键值明细一组
+     *
+     * 主表字段来自页面列配置，明细字段来自明细表自身的列定义；页面编码由后端写死，
+     * 不接受调用方传参，避免把别的页面的操作列也当成可导出字段。
+     * 导出的字段校验复用同一份清单，前后端认的是同一个字段集合。
+     *
+     * @return 两组字段清单
+     */
+    ExportFieldVo exportFields();
 }

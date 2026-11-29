@@ -36,6 +36,12 @@ public class STableColumnConfigEntity implements Serializable {
     private String table_code;
 
     /**
+     * 员工id，列设置按人保存
+     */
+    @TableField("staff_id")
+    private Long staff_id;
+
+    /**
      * 表格id
      */
     @TableField("table_id")
@@ -90,7 +96,7 @@ public class STableColumnConfigEntity implements Serializable {
     private Integer is_group;
 
     /**
-     * 列性质：0 数据列，可以从行数据取值，导出时带上；1 非数据列，操作按钮列、页面自己算出来的展示列、分组父列，导出时跳过
+     * 列性质：0 数据列，可以从行数据取值，导出时带上；1 非数据列，操作按钮列、页面自己算出来的展示列、分组父列，导出时跳过；2 用户自定义列，内容由编排决定，导出与整表配置一起跳过
      */
     @TableField("column_type")
     private String column_type;

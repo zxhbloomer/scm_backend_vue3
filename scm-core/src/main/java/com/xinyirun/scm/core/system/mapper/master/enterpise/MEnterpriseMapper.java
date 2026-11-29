@@ -75,6 +75,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
                     </foreach>
                          )
                   </if>
+                <if test="p1.calcSortSql != null and p1.calcSortSql != ''">
+                order by ${p1.calcSortSql}
+                </if>
             </script>
             """)
     IPage<MEnterpriseVo> selectPage(Page page, @Param("p1") MEnterpriseVo searchCondition);

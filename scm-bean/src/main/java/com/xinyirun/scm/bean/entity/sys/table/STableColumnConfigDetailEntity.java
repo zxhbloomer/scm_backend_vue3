@@ -80,7 +80,7 @@ public class STableColumnConfigDetailEntity implements Serializable {
     private Integer sort;
 
     /**
-     * 列性质：0 数据列，可以从行数据取值，导出时带上；1 非数据列，操作按钮列、页面自己算出来的展示列，导出时跳过
+     * 列性质：0 数据列，可以从行数据取值，导出时带上；1 非数据列，操作按钮列、页面自己算出来的展示列、分组父列，导出时跳过；2 用户自定义列，内容由编排决定，导出与整表配置一起跳过
      */
     @TableField("column_type")
     private String column_type;

@@ -233,6 +233,15 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- 父 pom 的 pluginManagement 统一关了测试；本模块承载公式引擎的用例，
+                         需要单独打开，否则 -DskipTests=false 也压不过插件配置里的字面 true -->
+                    <skipTests>false</skipTests>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>

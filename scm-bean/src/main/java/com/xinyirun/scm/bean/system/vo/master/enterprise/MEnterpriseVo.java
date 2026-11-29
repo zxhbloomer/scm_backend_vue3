@@ -1,6 +1,7 @@
 package com.xinyirun.scm.bean.system.vo.master.enterprise;
 
 import com.alibaba.fastjson2.JSONObject;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.baomidou.mybatisplus.annotation.*;
 import com.xinyirun.scm.bean.system.vo.business.bpm.OrgUserVo;
 import com.xinyirun.scm.bean.system.vo.common.condition.PageCondition;
@@ -29,6 +30,27 @@ import java.util.Map;
 public class MEnterpriseVo implements Serializable {
 
     private static final long serialVersionUID = 8179466261414373498L;
+
+    // ================================
+    // 列表排序入参（自定义列）
+    // ================================
+
+    /**
+     * 排序所依据的自定义列的 column_name，与 calcSort 一起传，缺一个就不按计算列排序
+     */
+    private String calcColumn;
+
+    /**
+     * 计算列排序，格式「计算列名:方向」，方向只认 desc，其余按升序
+     */
+    private String calcSort;
+
+    /**
+     * 服务端编译出的排序 SQL，只给 mapper 用；
+     * @JsonIgnore 只挡序列化，入参侧由 service 入口无条件置空，防止外部直接绑值拼进 order by
+     */
+    @JsonIgnore
+    private String calcSortSql;
 
     // ================================
     // 基础字段

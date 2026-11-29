@@ -5,6 +5,7 @@ import com.xinyirun.scm.bean.system.ao.result.JsonResultAo;
 import com.xinyirun.scm.bean.system.result.utils.v1.ResultUtil;
 import com.xinyirun.scm.bean.system.vo.sys.table.STableColumnCheckVo;
 import com.xinyirun.scm.bean.system.vo.sys.table.STableColumnConfigVo;
+import com.xinyirun.scm.bean.system.vo.sys.table.STableColumnSaveResultVo;
 import com.xinyirun.scm.common.annotations.SysLogAnnotion;
 import com.xinyirun.scm.core.system.service.sys.table.ISTableColumnConfigService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,12 +58,12 @@ public class STableColumnConfigController {
         return ResponseEntity.ok().body(ResultUtil.OK(result));
     }
 
-    @SysLogAnnotion("根据查询条件，获取列表配置信息")
+    @SysLogAnnotion("保存表格列配置")
     @PostMapping("/save")
     @ResponseBody
-    public ResponseEntity<JsonResultAo<String>> list(@RequestBody(required = false) List<STableColumnConfigVo> list) {
-        service.saveList(list);
-        return ResponseEntity.ok().body(ResultUtil.OK("ok"));
+    public ResponseEntity<JsonResultAo<STableColumnSaveResultVo>> save(@RequestBody(required = false) List<STableColumnConfigVo> list) {
+        STableColumnSaveResultVo result = service.saveListAndReturn(list);
+        return ResponseEntity.ok().body(ResultUtil.OK(result));
     }
 
     /**

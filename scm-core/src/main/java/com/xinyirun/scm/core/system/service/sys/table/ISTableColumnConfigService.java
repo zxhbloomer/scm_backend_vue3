@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.spring.service.IService;
 import com.xinyirun.scm.bean.entity.sys.table.STableColumnConfigEntity;
 import com.xinyirun.scm.bean.system.vo.sys.table.STableColumnCheckVo;
 import com.xinyirun.scm.bean.system.vo.sys.table.STableColumnConfigVo;
+import com.xinyirun.scm.bean.system.vo.sys.table.STableColumnSaveResultVo;
 
 import java.util.List;
 
@@ -25,14 +26,6 @@ public interface ISTableColumnConfigService extends IService<STableColumnConfigE
     List<STableColumnConfigVo> list(STableColumnConfigVo vo);
 
     /**
-     * 重置表格列配置
-     * 根据前端传来的配置数据，进行全删全插操作（仅针对当前用户）
-     * @param configs 列配置数据
-     * @param pageCode 页面代码
-     */
-    void resetTableColumns(List<STableColumnConfigVo> configs, String pageCode);
-
-    /**
      * 重置表格列配置并返回最新数据
      * 根据前端传来的配置数据，进行全删全插操作，然后返回最新的配置列表
      * @param configs 列配置数据
@@ -48,9 +41,11 @@ public interface ISTableColumnConfigService extends IService<STableColumnConfigE
     STableColumnCheckVo check(STableColumnCheckVo vo);
 
     /**
-     * 修改表格配置信息
-     * @param list
+     * 保存整份列配置，返回保存后的列与新增列的列名映射
+     * 列行整份重建，主键会变化，前端不能靠旧主键推断新列
+     * @param list 列配置数据，含自定义列的编排
+     * @return 保存后的完整列与新增列的列名映射
      */
-    void saveList(List<STableColumnConfigVo> list);
+    STableColumnSaveResultVo saveListAndReturn(List<STableColumnConfigVo> list);
 
 }
