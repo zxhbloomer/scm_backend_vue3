@@ -1,0 +1,1 @@
+getColumnSizeByPageAndStaff => SELECT t1.page_code, t1.column_property, t1.column_label, t1.column_index, t1.min_width, t1.real_width, t1.staff_id, t1.type FROM s_column_size AS t1 WHERE t1.page_code = #{p1.page_code} AND t1.staff_id = #{p1.staff_id} AND t1.type IS NULL

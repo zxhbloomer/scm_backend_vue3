@@ -71,6 +71,9 @@ public class SColumnSizeVo implements Serializable {
      */
     private Integer real_width;
 
+    /**
+     * 缓存键：由服务端按页面编号与员工号拼好，前端不传
+     */
     private String cache_key;
 
 }
