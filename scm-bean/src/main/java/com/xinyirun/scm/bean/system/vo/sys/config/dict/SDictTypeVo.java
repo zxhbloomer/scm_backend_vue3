@@ -78,6 +78,11 @@ public class SDictTypeVo extends UploadFileResultAo implements Serializable {
     private String u_name;
 
     /**
+     * 创建人的姓名，与 u_name 同源，用于列表里单独展示创建人
+     */
+    private String c_name;
+
+    /**
      * 导出弹窗上次的偏好设置
      * 只在读取导出弹窗初始值时返回，为空时不参与接口出参
      */

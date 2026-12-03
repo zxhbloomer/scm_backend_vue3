@@ -86,7 +86,18 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
     /**
      * 样式里按颜色校验的键
      */
-    private static final Set<String> STYLE_COLOR_KEYS = new HashSet<>(List.of("color", "bg", "border", "iconColor"));
+    private static final Set<String> STYLE_COLOR_KEYS = new HashSet<>(List.of("color", "bg", "border", "iconColor", "dotColor"));
+
+    /**
+     * 边框线型只有实线、虚线、点线三种，与界面三档一一对应
+     */
+    private static final Set<String> BORDER_STYLES = new HashSet<>(List.of("solid", "dashed", "dotted"));
+
+    /**
+     * 边框四边开关的键名：取值只能是布尔，缺省或 null 都表示按画处理
+     */
+    private static final Set<String> BORDER_SIDE_KEYS = new HashSet<>(
+            List.of("borderTop", "borderRight", "borderBottom", "borderLeft"));
 
     /**
      * 单元格内容来源：模板列概念已取消，只剩字段、计算列、固定文字
@@ -121,12 +132,23 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
     private static final Set<String> CONDITION_SOURCES = new HashSet<>(List.of("field", "calc", "fixed"));
 
     /**
-     * 样式白名单共 19 项：iconSize、iconPos 是旧配置里还在用的键，必须留着
+     * 样式白名单共 27 项：iconSize、iconPos 是旧配置里还在用的键，必须留着；
+     * dot 与 dotColor 是格子文字前的色点，纯文字与状态标签共用；
+     * paddingX、paddingY 是横竖分开的内边距，padding 是存量的四边同值写法
      */
     private static final Set<String> STYLE_KEYS = new HashSet<>(List.of(
             "bg", "color", "border", "borderWidth", "borderStyle", "radius",
-            "icon", "iconColor", "iconSize", "iconPos", "gap", "padding",
+            "icon", "iconColor", "iconSize", "iconPos", "gap", "padding", "paddingX", "paddingY",
             "size", "weight", "align", "badge", "underline", "strike", "italic",
+            "borderTop", "borderRight", "borderBottom", "borderLeft", "dot", "dotColor"));
+
+    /**
+     * 列级外观只认这九项：背景、边框色、粗细、线型、圆角与四边开关。
+     * 列外观画在整列外圈，字号、内边距这些只管格子内部的键放到列上不会有效果，直接拒收，
+     * 免得存进库又渲染不出来。
+     */
+    private static final Set<String> COLUMN_STYLE_KEYS = new HashSet<>(List.of(
+            "bg", "border", "borderWidth", "borderStyle", "radius",
             "borderTop", "borderRight", "borderBottom", "borderLeft"));
 
     /**
@@ -134,7 +156,8 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
      */
     private static final Map<String, Set<String>> CONTROL_PROP_KEYS = Map.of(
             "text", Set.of(),
-            "tag", Set.of("tone", "tagMap", "fromField"),
+            // dot 是旧的色点开关，现已挪到格子样式；留着只为读得懂存量数据
+            "tag", Set.of("tone", "tagMap", "fromField", "dot", "outline"),
             "progress", Set.of("max", "maxField", "showText"),
             "avatar", Set.of("size"),
             "link", Set.of("hrefTemplate", "target"),
@@ -693,6 +716,13 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
         Set<String> calcNames = validateCalcs(panel.getJSONArray("calcs"));
         validateCanvas(panel, calcNames);
         validateSort(panel.getJSONObject("sort"));
+        // 外观作用层：整列连成一块，或每个格子各自一块；缺省按整列
+        String styleScope = panel.getString("styleScope");
+        if (styleScope != null && !"column".equals(styleScope) && !"cell".equals(styleScope)) {
+            throw new RuntimeException("外观范围不支持：" + styleScope);
+        }
+        // 列外观只收外观相关项；格子那套字号、内边距放到列上不生效
+        validateColumnStyle(panel.getJSONObject("style"));
     }
 
     /**
@@ -967,6 +997,8 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
                 throw new RuntimeException("状态标签色调不支持：" + tone);
             }
             validateTagMap(props.getString("tagMap"));
+            requireBoolean(props, "dot");
+            requireBoolean(props, "outline");
         }
         if ("progress".equals(control)) {
             Object max = props.get("max");
@@ -1006,6 +1038,19 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
         Number number = props.getDouble(key);
         if (number == null || number.doubleValue() < min || number.doubleValue() > max) {
             throw new RuntimeException("控件参数越界：" + key + " 必须在 " + min + " 到 " + max + " 之间，当前 " + props.get(key));
+        }
+    }
+
+    /**
+     * 开关类参数的类型校验：只接受 true 与 false，别把字符串写进 JSON。
+     */
+    private void requireBoolean(JSONObject props, String key) {
+        if (!props.containsKey(key) || props.get(key) == null) {
+            return;
+        }
+        Object value = props.get(key);
+        if (!(value instanceof Boolean)) {
+            throw new RuntimeException("控件参数类型错误：" + key + " 必须是 true 或 false，当前 " + value);
         }
     }
 
@@ -1089,14 +1134,29 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
     }
 
     /**
-     * 校验样式对象：键必须落在 19 项白名单内，颜色只认 6 位 #rrggbb，数值越界报键名。
+     * 校验样式对象：键必须落在样式白名单内，颜色只认 6 位 #rrggbb，数值越界报键名；
+     * 边框线型只认三种，四边开关只认布尔，空串与 null 表示这一项没设。
      */
     private void validateStyle(JSONObject style) {
+        validateStyle(style, STYLE_KEYS);
+    }
+
+    /**
+     * 校验列级外观：键只认外观相关项，其余规则与格子样式一致。
+     */
+    private void validateColumnStyle(JSONObject style) {
+        validateStyle(style, COLUMN_STYLE_KEYS);
+    }
+
+    /**
+     * 校验样式对象，白名单由调用方给出。
+     */
+    private void validateStyle(JSONObject style, Set<String> allowedKeys) {
         if (style == null) {
             return;
         }
         for (String key : style.keySet()) {
-            if (!STYLE_KEYS.contains(key)) {
+            if (!allowedKeys.contains(key)) {
                 throw new RuntimeException("样式字段不支持：" + key);
             }
         }
@@ -1110,8 +1170,24 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
         requireStyleRange(style, "borderWidth", 0, 4);
         requireStyleRange(style, "radius", 0, 20);
         requireStyleRange(style, "padding", 0, 40);
+        requireStyleRange(style, "paddingX", 0, 40);
+        requireStyleRange(style, "paddingY", 0, 40);
         requireStyleRange(style, "gap", 0, 40);
         requireStyleRange(style, "iconSize", 12, 32);
+        String borderStyle = style.getString("borderStyle");
+        if (borderStyle != null && !borderStyle.isEmpty() && !BORDER_STYLES.contains(borderStyle)) {
+            throw new RuntimeException("线型不支持：" + borderStyle);
+        }
+        for (String key : BORDER_SIDE_KEYS) {
+            Object value = style.get(key);
+            if (value != null && !(value instanceof Boolean)) {
+                throw new RuntimeException("边框四边取值必须是 true 或 false：" + key);
+            }
+        }
+        Object dot = style.get("dot");
+        if (dot != null && !(dot instanceof Boolean)) {
+            throw new RuntimeException("色点开关取值必须是 true 或 false：dot");
+        }
     }
 
     /**

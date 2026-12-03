@@ -89,6 +89,25 @@ class PanelValidateTest {
         assertRejected("颜色写法不支持", panel);
     }
 
+    /** 状态标签的圆点与虚线描边是新增参数，必须是布尔值 */
+    @Test
+    void acceptsTagDotAndOutline() throws Exception {
+        JSONObject panel = minimalPanel();
+        variantOf(panel).put("control", "tag");
+        JSONObject props = variantOf(panel).getJSONObject("controlProps");
+        props.put("dot", true);
+        props.put("outline", true);
+        Assertions.assertNotNull(validate(panel), "圆点与描边开关应通过");
+    }
+
+    @Test
+    void rejectsNonBooleanDot() {
+        JSONObject panel = minimalPanel();
+        variantOf(panel).put("control", "tag");
+        variantOf(panel).getJSONObject("controlProps").put("dot", "yes");
+        assertRejected("控件参数类型错误", panel);
+    }
+
     @Test
     void rejectsUnknownControlProp() {
         JSONObject panel = minimalPanel();
@@ -186,7 +205,7 @@ class PanelValidateTest {
 
     // ---- 正向用例：反向用例证明「错的被拒」，这里证明「对的没被误拒」 ----
 
-    /** 23 项样式白名单全部给合法值，一个键都不该被误拒 */
+    /** 样式白名单里的键全部给合法值，一个键都不该被误拒 */
     @Test
     void acceptsAllSupportedStyleKeys() throws Exception {
         JSONObject panel = minimalPanel();
@@ -203,6 +222,8 @@ class PanelValidateTest {
         style.put("iconPos", "left");
         style.put("gap", 4);
         style.put("padding", 4);
+        style.put("paddingX", 8);
+        style.put("paddingY", 2);
         style.put("size", 14);
         style.put("weight", "bold");
         style.put("align", "right");
@@ -215,8 +236,8 @@ class PanelValidateTest {
         style.put("borderLeft", true);
         style.put("strike", false);
         style.put("italic", true);
-        Assertions.assertEquals(23, style.size(), "用例本身要覆盖全部 23 项样式键");
-        Assertions.assertNotNull(validate(panel), "23 项样式都应被接受");
+        Assertions.assertEquals(25, style.size(), "用例本身要覆盖 25 项样式键");
+        Assertions.assertNotNull(validate(panel), "25 项样式都应被接受");
     }
 
     /** 右值来源是计算列，且名字确实在 calcs 里：必须放行 */
@@ -262,6 +283,214 @@ class PanelValidateTest {
                 "报错文案要指出是哪个字段，实际：" + message);
             Assertions.assertTrue(message.contains(illegal),
                 "报错文案要带上非法色号，实际：" + message);
+        }
+    }
+
+    // ---- 列级样式与边框取值：整列外观复用同一套样式校验 ----
+
+    /** 列级样式跟着面板顶层 style 一起存，合法值必须通过 */
+    @Test
+    void acceptsColumnStyleOnPanel() throws Exception {
+        JSONObject panel = minimalPanel();
+        JSONObject style = new JSONObject();
+        style.put("bg", "#f6f9fe");
+        style.put("border", "#dbe7f5");
+        style.put("borderWidth", 1);
+        style.put("borderStyle", "solid");
+        style.put("radius", 6);
+        panel.put("style", style);
+        Assertions.assertNotNull(validate(panel), "合法列级样式应通过");
+    }
+
+    /** 没有列级样式的老面板照旧通过 */
+    @Test
+    void acceptsPanelWithoutColumnStyle() throws Exception {
+        JSONObject panel = minimalPanel();
+        panel.remove("style");
+        Assertions.assertNotNull(validate(panel), "没有列级样式应通过");
+    }
+
+    @Test
+    void rejectsColumnStyleColorThatIsNotSixDigitHex() {
+        JSONObject panel = minimalPanel();
+        JSONObject style = new JSONObject();
+        style.put("bg", "#fff");
+        panel.put("style", style);
+        assertRejected("颜色写法不支持", panel);
+    }
+
+    @Test
+    void rejectsColumnStyleRadiusBeyondRange() {
+        JSONObject panel = minimalPanel();
+        JSONObject style = new JSONObject();
+        style.put("radius", 21);
+        panel.put("style", style);
+        assertRejected("样式取值越界：radius", panel);
+    }
+
+    /** 横竖内边距只作用于格子，写进整列样式同样不生效 */
+    @Test
+    void rejectsColumnStylePaddingX() {
+        JSONObject panel = minimalPanel();
+        JSONObject style = new JSONObject();
+        style.put("paddingX", 8);
+        panel.put("style", style);
+        assertRejected("样式字段不支持：paddingX", panel);
+    }
+
+    /** 横竖内边距各自有范围，超过 40 要报出是哪个方向 */
+    @Test
+    void rejectsPaddingXBeyondRange() {
+        JSONObject panel = minimalPanel();
+        variantOf(panel).getJSONObject("style").put("paddingX", 41);
+        assertRejected("样式取值越界：paddingX", panel);
+    }
+
+    @Test
+    void rejectsPaddingYBeyondRange() {
+        JSONObject panel = minimalPanel();
+        variantOf(panel).getJSONObject("style").put("paddingY", -1);
+        assertRejected("样式取值越界：paddingY", panel);
+    }
+
+    /** 字号、内边距这些只管格子内部，写进整列样式不生效，必须拒收 */
+    @Test
+    void rejectsColumnStyleKeyOnlyForCell() {
+        JSONObject panel = minimalPanel();
+        JSONObject style = new JSONObject();
+        style.put("padding", 4);
+        panel.put("style", style);
+        assertRejected("样式字段不支持：padding", panel);
+    }
+
+    /** 外观作用层：整列一块是缺省，显式写 column 也要通过 */
+    @Test
+    void acceptsStyleScopeColumn() throws Exception {
+        JSONObject panel = minimalPanel();
+        panel.put("styleScope", "column");
+        Assertions.assertNotNull(validate(panel), "外观范围 column 应通过");
+    }
+
+    /** 每个格子各自一块时，外观并进格子，面板结构与整列一致 */
+    @Test
+    void acceptsStyleScopeCell() throws Exception {
+        JSONObject panel = minimalPanel();
+        JSONObject style = new JSONObject();
+        style.put("bg", "#fbfcfe");
+        style.put("borderWidth", 1);
+        style.put("radius", 8);
+        panel.put("style", style);
+        panel.put("styleScope", "cell");
+        Assertions.assertNotNull(validate(panel), "外观范围 cell 应通过");
+    }
+
+    /** 只认这两层，别的取值存进去也画不出来 */
+    @Test
+    void rejectsUnknownStyleScope() {
+        JSONObject panel = minimalPanel();
+        panel.put("styleScope", "block");
+        assertRejected("外观范围不支持：block", panel);
+    }
+
+    @Test
+    void rejectsColumnStyleUnknownKey() {
+        JSONObject panel = minimalPanel();
+        JSONObject style = new JSONObject();
+        style.put("shadow", "#000000");
+        panel.put("style", style);
+        assertRejected("样式字段不支持", panel);
+    }
+
+    /** 线型只有实线、虚线、点线三种 */
+    @Test
+    void acceptsEachSupportedBorderStyle() throws Exception {
+        for (String line : new String[] {"solid", "dashed", "dotted"}) {
+            JSONObject panel = minimalPanel();
+            variantOf(panel).getJSONObject("style").put("borderStyle", line);
+            Assertions.assertNotNull(validate(panel), "线型应通过：" + line);
+        }
+    }
+
+    @Test
+    void rejectsUnsupportedBorderStyle() {
+        JSONObject panel = minimalPanel();
+        variantOf(panel).getJSONObject("style").put("borderStyle", "double");
+        assertRejected("线型不支持：double", panel);
+    }
+    /** 色点开关与色点颜色是格子样式的新键，取值合规则通过 */
+    @Test
+    void acceptsDotStyle() throws Exception {
+        JSONObject panel = minimalPanel();
+        JSONObject style = variantOf(panel).getJSONObject("style");
+        style.put("dot", true);
+        style.put("dotColor", "#606266");
+        Assertions.assertNotNull(validate(panel), "色点样式应通过");
+    }
+
+    /** 色点颜色与其它颜色键同一套写法，也同一套报错 */
+    @Test
+    void rejectsDotColorThatIsNotSixDigitHex() {
+        JSONObject panel = minimalPanel();
+        variantOf(panel).getJSONObject("style").put("dotColor", "606266");
+        assertRejected("颜色写法不支持：606266", panel);
+    }
+
+    /** 色点开关只认布尔，写成字符串存进去渲染层当没开 */
+    @Test
+    void rejectsDotFlagThatIsNotBoolean() {
+        JSONObject panel = minimalPanel();
+        variantOf(panel).getJSONObject("style").put("dot", "yes");
+        assertRejected("色点开关取值必须是 true 或 false：dot", panel);
+    }
+
+    /** 列级样式走同一条线型校验 */
+    @Test
+    void rejectsUnsupportedColumnBorderStyle() {
+        JSONObject panel = minimalPanel();
+        JSONObject style = new JSONObject();
+        style.put("borderStyle", "double");
+        panel.put("style", style);
+        assertRejected("线型不支持：double", panel);
+    }
+
+    /** 空串表示这一项不设，交给渲染默认，不能被当成非法线型 */
+    @Test
+    void acceptsEmptyBorderStyleAsUnset() throws Exception {
+        JSONObject panel = minimalPanel();
+        variantOf(panel).getJSONObject("style").put("borderStyle", "");
+        Assertions.assertNotNull(validate(panel), "空串线型应按未设处理");
+    }
+
+    /** 四个边只认 true/false，四种组合都要能存 */
+    @Test
+    void acceptsBooleanBorders() throws Exception {
+        JSONObject panel = minimalPanel();
+        JSONObject style = variantOf(panel).getJSONObject("style");
+        style.put("borderTop", true);
+        style.put("borderRight", false);
+        style.put("borderBottom", true);
+        style.put("borderLeft", false);
+        Assertions.assertNotNull(validate(panel), "布尔四边应通过");
+    }
+
+    /** 关掉的边用 null 表示没设，仍按画处理 */
+    @Test
+    void acceptsNullBordersAsUnset() throws Exception {
+        JSONObject panel = minimalPanel();
+        JSONObject style = variantOf(panel).getJSONObject("style");
+        for (String key : new String[] {"borderTop", "borderRight", "borderBottom", "borderLeft"}) {
+            style.put(key, null);
+        }
+        Assertions.assertNotNull(validate(panel), "四边为 null 应按未设处理");
+    }
+
+    /** "true" 是字符串不是布尔：直连接口写错要报出是哪个键 */
+    @Test
+    void rejectsStringBorders() {
+        for (String key : new String[] {"borderTop", "borderRight", "borderBottom", "borderLeft"}) {
+            JSONObject panel = minimalPanel();
+            variantOf(panel).getJSONObject("style").put(key, "true");
+            assertRejected("边框四边取值必须是 true 或 false：" + key, panel);
         }
     }
 

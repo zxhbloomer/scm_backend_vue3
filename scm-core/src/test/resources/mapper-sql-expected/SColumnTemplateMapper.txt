@@ -1,0 +1,3 @@
+countByName => SELECT COUNT(*) FROM s_column_template WHERE page_code = #{pageCode} AND staff_id = #{staffId} AND is_system = #{isSystem} AND tpl_name = #{name} AND id != #{excludeId}
+selectByPageCode => SELECT id, page_code, staff_id, is_system, tpl_name, remark, column_count, payload, sample_json, c_time, u_time FROM s_column_template WHERE page_code = #{pageCode} AND ( is_system = 1 OR (is_system = 0 AND staff_id = #{staffId}) ) ORDER BY is_system DESC, u_time DESC
+selectVoById => SELECT id, page_code, staff_id, is_system, tpl_name, remark, column_count, payload, sample_json, c_time, c_id, u_time FROM s_column_template WHERE id = #{id}

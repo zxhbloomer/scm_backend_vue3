@@ -36,9 +36,10 @@ public interface SDictTypeMapper extends BaseMapper<SDictTypeEntity> {
     // 计算列排序：内容由 service 用 FormulaSqlCompiler 编译并再校验一次，不来自请求参数
     @Select("""
         <script>
-        select t.*, ms.name as u_name
+        select t.*, ms.name as u_name, cs.name as c_name
         from s_dict_type t
         left join m_staff ms on ms.id = t.u_id
+        left join m_staff cs on cs.id = t.c_id
         where true
         <if test="p1.code != null and p1.code != ''"> and t.code like CONCAT('%', #{p1.code}, '%') </if>
         <if test="p1.name != null and p1.name != ''"> and t.name like CONCAT('%', #{p1.name}, '%') </if>
@@ -58,9 +59,10 @@ public interface SDictTypeMapper extends BaseMapper<SDictTypeEntity> {
      */
     @Select("""
         <script>
-        select t.*, ms.name as u_name
+        select t.*, ms.name as u_name, cs.name as c_name
         from s_dict_type t
         left join m_staff ms on ms.id = t.u_id
+        left join m_staff cs on cs.id = t.c_id
         where true
         <if test="p1.code != null and p1.code != ''"> and t.code like CONCAT('%', #{p1.code}, '%') </if>
         <if test="p1.name != null and p1.name != ''"> and t.name like CONCAT('%', #{p1.name}, '%') </if>

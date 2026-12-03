@@ -82,15 +82,17 @@ public class SDictTypeServiceImpl extends BaseServiceImpl<SDictTypeMapper, SDict
     /**
      * 页面允许排序的字段。
      *
-     * 排序参数会原样拼进排序子句，能排的只能是表头上有排序图标、并且与字典类型表列对应的三个字段，
+     * 排序参数会原样拼进排序子句，能排的只能是表头上有排序图标的字段：
+     * 编码、名称、启用状态、创建时间、更新时间，以及关联员工表带出的创建人、更新人姓名；
      * 其余字段一律不参与排序，避免请求参数把任意内容带进排序语句。
      */
-    private static final Set<String> SORTABLE_FIELDS = Set.of("code", "name", "u_time");
+    private static final Set<String> SORTABLE_FIELDS = Set.of(
+            "code", "name", "is_del", "c_time", "u_time", "c_name", "u_name");
 
     /**
-     * 没有指定排序或指定了不允许的字段时使用的排序，按最后修改时间倒序，与页面默认显示一致
+     * 没有指定排序或指定了不允许的字段时使用的排序，按创建时间倒序，与页面默认显示一致
      */
-    private static final String DEFAULT_SORT = "-u_time";
+    private static final String DEFAULT_SORT = "-c_time";
 
     /**
      * 字典类型维护页在页面表里的编码，列配置按它关联；导出字段清单只取这一页的列

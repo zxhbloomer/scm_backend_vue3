@@ -4,6 +4,7 @@ import com.xinyirun.scm.core.system.mapper.master.enterpise.MEnterpriseMapper;
 import com.xinyirun.scm.core.system.mapper.sys.config.dict.SDictDataMapper;
 import com.xinyirun.scm.core.system.mapper.sys.config.dict.SDictTypeMapper;
 import com.xinyirun.scm.core.system.mapper.sys.columns.SColumnSizeMapper;
+import com.xinyirun.scm.core.system.mapper.sys.table.SColumnTemplateMapper;
 import com.xinyirun.scm.core.system.mapper.sys.table.STableColumnConfigDetailMapper;
 import com.xinyirun.scm.core.system.mapper.sys.table.STableColumnConfigMapper;
 import com.xinyirun.scm.core.system.mapper.sys.table.STableColumnRenderMapper;
@@ -47,6 +48,7 @@ class MapperSqlSnapshotTest {
         STableColumnRenderMapper.class,
         MEnterpriseMapper.class,
         SColumnSizeMapper.class,
+        SColumnTemplateMapper.class,
     };
 
     @Test
