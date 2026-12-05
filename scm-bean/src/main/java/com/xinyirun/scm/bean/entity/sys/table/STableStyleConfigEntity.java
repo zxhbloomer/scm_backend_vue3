@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
  *
  * <p>一行是「一个页面 × 一个登录人」的一整套外观选择：表头底色与字重、斑马纹、悬浮色、
  * 边框模式、行高、磨玻璃、固定列阴影以及分页条数与档位，全部装在 style_json 里。
- * 字段与 s_table_style_config 的九列逐字对应，不为显示另加字段；需要面向前端拼装的出参由 VO 承担。
+ * 字段与 s_table_style_config 的十列逐字对应，不为显示另加字段；需要面向前端拼装的出参由 VO 承担。
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -49,6 +49,12 @@ public class STableStyleConfigEntity implements Serializable {
      */
     @TableField("style_json")
     private String style_json;
+
+    /**
+     * 预设方案 JSON，结构与 style_json 同源，长度可达 256KB
+     */
+    @TableField("preset_json")
+    private String preset_json;
 
     /**
      * 创建时间；覆盖保存时保留原值

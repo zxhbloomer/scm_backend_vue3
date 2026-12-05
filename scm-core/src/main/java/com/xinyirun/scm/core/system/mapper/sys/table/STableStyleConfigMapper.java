@@ -27,7 +27,7 @@ public interface STableStyleConfigMapper extends BaseMapper<STableStyleConfigEnt
      * @returns 查不到时返回 null，调用方按没有配置处理
      */
     @Select("""
-            SELECT t1.id, t1.page_code, t1.staff_id, t1.style_json, t1.u_time, t1.dbversion
+            SELECT t1.id, t1.page_code, t1.staff_id, t1.style_json, t1.preset_json, t1.u_time, t1.dbversion
             FROM s_table_style_config t1
             WHERE t1.page_code = #{pageCode,jdbcType=VARCHAR}
               AND t1.staff_id = #{staffId,jdbcType=BIGINT}

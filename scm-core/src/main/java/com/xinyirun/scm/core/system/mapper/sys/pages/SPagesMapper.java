@@ -88,6 +88,41 @@ public interface SPagesMapper extends BaseMapper<SPagesEntity> {
     int updateSettingJsonByCode(@Param("p1") String code, @Param("p2") String jsonPath, @Param("p3") String jsonValue);
 
     /**
+     * 取某个页面的页面级表格默认设置整包
+     *
+     * table_setting_json 整列存的是这个页面的三套外观预设定义，全页共用，
+     * 与个人库按「页面 × 登录人」各存一份不同。没有时返回 null。
+     *
+     * @param code 页面编码
+     * @return 页面默认预设的整包 json，没有时返回 null
+     */
+    @Select("""
+        select table_setting_json
+          from s_pages
+         where code = #{p1}
+         limit 1
+        """)
+    String selectTableSettingJsonByCode(@Param("p1") String code);
+
+    /**
+     * 页面级表格默认设置为空时才写入
+     *
+     * 只有当前列是 null 或空串才写，已经有值就不动，保证页面默认只被首次保存的人
+     * 定下来，后来的保存不覆盖它。条件没命中时更新 0 行。
+     *
+     * @param code 页面编码
+     * @param json 要写入的整包 json
+     * @return 更新行数，没命中条件是 0
+     */
+    @Update("""
+        update s_pages
+           set table_setting_json = #{p2}
+         where code = #{p1}
+           and (table_setting_json is null or table_setting_json = '')
+        """)
+    int updateTableSettingJsonIfBlank(@Param("p1") String code, @Param("p2") String json);
+
+    /**
      * 根据code获取明细
      * @param searchCondition
      * @return

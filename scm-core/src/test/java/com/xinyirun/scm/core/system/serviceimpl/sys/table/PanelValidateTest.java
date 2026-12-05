@@ -328,14 +328,25 @@ class PanelValidateTest {
         assertRejected("样式取值越界：radius", panel);
     }
 
-    /** 横竖内边距只作用于格子，写进整列样式同样不生效 */
+    /** 整列外观也能设横竖内边距，把内容从边框边缘推开 */
     @Test
-    void rejectsColumnStylePaddingX() {
+    void acceptsColumnStylePadding() throws Exception {
         JSONObject panel = minimalPanel();
         JSONObject style = new JSONObject();
-        style.put("paddingX", 8);
+        style.put("paddingX", 10);
+        style.put("paddingY", 8);
         panel.put("style", style);
-        assertRejected("样式字段不支持：paddingX", panel);
+        Assertions.assertNotNull(validate(panel), "整列外观的内边距应通过");
+    }
+
+    /** 整列外观的内边距同样受范围约束 */
+    @Test
+    void rejectsColumnStylePaddingXBeyondRange() {
+        JSONObject panel = minimalPanel();
+        JSONObject style = new JSONObject();
+        style.put("paddingX", 41);
+        panel.put("style", style);
+        assertRejected("样式取值越界：paddingX", panel);
     }
 
     /** 横竖内边距各自有范围，超过 40 要报出是哪个方向 */

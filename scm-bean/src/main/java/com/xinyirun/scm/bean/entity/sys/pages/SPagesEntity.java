@@ -123,6 +123,12 @@ public class SPagesEntity implements Serializable {
     @TableField("setting_json")
     private String setting_json;
 
+    /**
+     * 页面级表格默认设置（三套预设定义），全页共用；与 setting_json 的 $.pop 导出偏好不是一回事。
+     */
+    @TableField("table_setting_json")
+    private String table_setting_json;
+
     @TableField("product_daily_processing")
     private String product_daily_processing;
 

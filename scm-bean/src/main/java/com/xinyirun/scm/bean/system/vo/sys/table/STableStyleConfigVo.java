@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
  * 表格外观与分页配置的入参与出参。
  *
  * <p>查询与保存共用一个结构：保存时前端只提交 page_code 与 style_json，其余字段由服务端补；
- * 查询时只回 id、page_code、staff_id、style_json、u_time 与 dbversion，创建信息不出参。
+ * 查询时只回 id、page_code、staff_id、style_json、preset_json、u_time 与 dbversion，创建信息不出参。
  * 空字段不进 JSON，避免其它接口带出一堆 null。
  */
 @Data
@@ -46,6 +46,11 @@ public class STableStyleConfigVo implements Serializable {
     @NotBlank(message = "表格外观配置不能为空")
     @Size(max = 16384, message = "表格外观配置过大，请减少自定义颜色数量后重试")
     private String style_json;
+
+    /**
+     * 预设方案 JSON，查询出参用；写入走 STableStylePresetVo
+     */
+    private String preset_json;
 
     /**
      * 最后更新时间，前端据此判断本地缓存是否过期

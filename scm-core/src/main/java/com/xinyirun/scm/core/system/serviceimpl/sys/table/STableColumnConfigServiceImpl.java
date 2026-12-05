@@ -143,13 +143,13 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
             "borderTop", "borderRight", "borderBottom", "borderLeft", "dot", "dotColor"));
 
     /**
-     * 列级外观只认这九项：背景、边框色、粗细、线型、圆角与四边开关。
-     * 列外观画在整列外圈，字号、内边距这些只管格子内部的键放到列上不会有效果，直接拒收，
-     * 免得存进库又渲染不出来。
+     * 列级外观认这十一项：背景、边框色、粗细、线型、圆角、四边开关，以及横竖两个方向的内边距。
+     * 内边距画在包住内容的容器或单元格上，能把内容从边框边缘推开；字号、文字色这类只管格子内部的键
+     * 放到列上不会有效果，直接拒收，免得存进库又渲染不出来。
      */
     private static final Set<String> COLUMN_STYLE_KEYS = new HashSet<>(List.of(
             "bg", "border", "borderWidth", "borderStyle", "radius",
-            "borderTop", "borderRight", "borderBottom", "borderLeft"));
+            "borderTop", "borderRight", "borderBottom", "borderLeft", "paddingX", "paddingY"));
 
     /**
      * 控件参数白名单，按控件分开；没列在这里的键一律拒绝
