@@ -39,14 +39,14 @@ class FormulaEvaluatorTest {
     private static final String FIXTURE_SHA256 =
             "ea94360bb4a2b2156fe8d59bbf4059b6ac5938a7387ac4ed6b1472ee218f98b9";
 
-    /** 用例条数：24 个函数全覆盖后的条数 */
+    /** 用例条数：24 个函数全覆盖后的条数；COMPANY_CORE 不下推 SQL，不进共享用例集，单独用例覆盖 */
     private static final int FIXTURE_CASE_COUNT = 111;
 
     /** 公式函数全集，与设计（101 号 §3）一致；少一个就会在这里露出来 */
     private static final List<String> ALL_FUNCTIONS = List.of(
             "IF", "AND", "OR", "NOT", "ISBLANK", "COALESCE", "ROUND", "ABS", "MIN", "MAX",
             "CONCAT", "LEN", "UPPER", "LOWER", "LEFT", "RIGHT", "MID",
-            "IFS", "INT", "MOD", "TRIM", "SUBSTITUTE", "VALUE", "DAYS");
+            "IFS", "INT", "MOD", "TRIM", "SUBSTITUTE", "VALUE", "DAYS", "COMPANY_CORE");
 
     private static final String FIXTURE_TEXT = readFixtureText();
 
@@ -122,6 +122,22 @@ class FormulaEvaluatorTest {
         Assertions.assertEquals("#VALUE!", FormulaEvaluator.evaluate("[", Map.of(), Map.of()));
     }
 
+    /** 公司核心字：五条输入到结果，口径与前端 formatFormula 的 companyCore 一致 */
+    @Test
+    void companyCoreCleansCompanyName() {
+        Assertions.assertEquals("字节跳动",
+                FormulaEvaluator.evaluate("COMPANY_CORE(\"上海字节跳动科技有限公司\")", Map.of(), Map.of()));
+        Assertions.assertEquals("腾讯",
+                FormulaEvaluator.evaluate("COMPANY_CORE(\"腾讯科技（深圳）有限公司\")", Map.of(), Map.of()));
+        Assertions.assertEquals("", FormulaEvaluator.evaluate("COMPANY_CORE(\"\")", Map.of(), Map.of()));
+        // 通用写法「三字以内 + 省市区县」先剥，「北京市」不能剩「市字节跳动」
+        Assertions.assertEquals("字节跳动",
+                FormulaEvaluator.evaluate("COMPANY_CORE(\"北京市字节跳动科技有限公司\")", Map.of(), Map.of()));
+        // 剥空就返回空串：头像那边回退原串前两字的规则不下放到公式
+        Assertions.assertEquals("",
+                FormulaEvaluator.evaluate("COMPANY_CORE(\"（上海）\")", Map.of(), Map.of()));
+    }
+
     @Test
     void checkSyntaxAcceptsValidExpression() {
         Assertions.assertDoesNotThrow(() -> FormulaEvaluator.checkSyntax("ROUND([amount] * 1.13, 2)"));
@@ -136,13 +152,13 @@ class FormulaEvaluatorTest {
     }
 
     /**
-     * 24 个函数全部登记在解析器白名单里。
+     * 25 个函数全部登记在解析器白名单里。
      *
      * 只靠 fixture 不够：漏注册时那几条会报 #NAME?，分不清是函数没实现还是用例写错，
      * 这里直接把登记表本身核对一遍。
      */
     @Test
-    void allTwentyFourFunctionsAreRegistered() throws Exception {
+    void allTwentyFiveFunctionsAreRegistered() throws Exception {
         java.lang.reflect.Field field = FormulaEvaluator.class.getDeclaredField("FUNCTION_ARITY");
         field.setAccessible(true);
         Map<?, ?> arity = (Map<?, ?>) field.get(null);

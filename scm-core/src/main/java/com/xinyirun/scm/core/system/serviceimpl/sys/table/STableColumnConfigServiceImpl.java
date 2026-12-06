@@ -159,7 +159,7 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
             // dot 是旧的色点开关，现已挪到格子样式；留着只为读得懂存量数据
             "tag", Set.of("tone", "tagMap", "fromField", "dot", "outline"),
             "progress", Set.of("max", "maxField", "showText"),
-            "avatar", Set.of("size"),
+            "avatar", Set.of("size", "shape", "bg", "bgAlpha", "fill", "extract", "coreField", "avatarOnly", "imageField"),
             "link", Set.of("hrefTemplate", "target"),
             "image", Set.of("width", "height"));
 
@@ -184,6 +184,11 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
     private static final int FIXED_TEXT_MAX = 200;
     private static final int TAG_MAP_MAX = 2000;
     private static final int HREF_TEMPLATE_MAX = 500;
+
+    /**
+     * 字段名长度上限，头像的核心字字段与图片字段共用
+     */
+    private static final int FIELD_NAME_MAX = 64;
 
     @Autowired
     private STableColumnConfigMapper mapper;
@@ -1012,6 +1017,31 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
         }
         if ("avatar".equals(control)) {
             requireRange(props, "size", 14, 40);
+            requireRange(props, "bgAlpha", 0, 100);
+            requireBoolean(props, "avatarOnly");
+            String bg = props.getString("bg");
+            if (bg != null && !bg.isEmpty() && !bg.matches("^#[0-9a-fA-F]{6}$")) {
+                throw new RuntimeException("颜色写法不支持：bg=" + bg);
+            }
+            String shape = props.getString("shape");
+            if (shape != null && !shape.isEmpty() && !Set.of("circle", "square").contains(shape)) {
+                throw new RuntimeException("头像形状不支持：shape=" + shape);
+            }
+            String fill = props.getString("fill");
+            if (fill != null && !fill.isEmpty() && !Set.of("tinted", "solid").contains(fill)) {
+                throw new RuntimeException("头像填充不支持：fill=" + fill);
+            }
+            String extract = props.getString("extract");
+            if (extract != null && !extract.isEmpty()
+                    && !Set.of("first", "last2", "company", "last").contains(extract)) {
+                throw new RuntimeException("取字规则不支持：extract=" + extract);
+            }
+            for (String key : new String[]{"coreField", "imageField"}) {
+                String value = props.getString(key);
+                if (value != null && value.length() > FIELD_NAME_MAX) {
+                    throw new RuntimeException("字段名过长，最多 " + FIELD_NAME_MAX + " 字符：" + key + "=" + value.length());
+                }
+            }
         }
         if ("link".equals(control)) {
             String href = props.getString("hrefTemplate");

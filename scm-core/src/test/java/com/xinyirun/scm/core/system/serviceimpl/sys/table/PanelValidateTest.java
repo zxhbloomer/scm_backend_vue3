@@ -505,6 +505,84 @@ class PanelValidateTest {
         }
     }
 
+    /** 头像参数：九个键全部合法时应通过 */
+    @Test
+    void acceptsAvatarProps() throws Exception {
+        JSONObject panel = minimalPanel();
+        variantOf(panel).put("control", "avatar");
+        JSONObject props = variantOf(panel).getJSONObject("controlProps");
+        props.put("size", 24);
+        props.put("shape", "square");
+        props.put("bg", "#115aa5");
+        props.put("bgAlpha", 20);
+        props.put("fill", "solid");
+        props.put("extract", "company");
+        props.put("coreField", "supplier_name");
+        props.put("imageField", "logo_url");
+        props.put("avatarOnly", true);
+        Assertions.assertNotNull(validate(panel), "头像九参数应通过");
+    }
+
+    @Test
+    void rejectsAvatarAlphaBeyondRange() {
+        JSONObject panel = avatarPanel();
+        propsOf(panel).put("bgAlpha", 120);
+        assertRejected("控件参数越界", panel);
+    }
+
+    @Test
+    void rejectsAvatarBadBgColor() {
+        JSONObject panel = avatarPanel();
+        propsOf(panel).put("bg", "#115aa");
+        assertRejected("颜色写法不支持", panel);
+    }
+
+    @Test
+    void rejectsAvatarUnknownShape() {
+        JSONObject panel = avatarPanel();
+        propsOf(panel).put("shape", "circle2");
+        assertRejected("头像形状不支持", panel);
+    }
+
+    @Test
+    void rejectsAvatarUnknownExtract() {
+        JSONObject panel = avatarPanel();
+        propsOf(panel).put("extract", "domain");
+        assertRejected("取字规则不支持", panel);
+    }
+
+    @Test
+    void rejectsAvatarUnknownFill() {
+        JSONObject panel = avatarPanel();
+        propsOf(panel).put("fill", "ghost");
+        assertRejected("头像填充不支持", panel);
+    }
+
+    @Test
+    void rejectsAvatarNonBooleanOnly() {
+        JSONObject panel = avatarPanel();
+        propsOf(panel).put("avatarOnly", "yes");
+        assertRejected("控件参数类型错误：avatarOnly", panel);
+    }
+
+    @Test
+    void rejectsAvatarLongCoreField() {
+        JSONObject panel = avatarPanel();
+        propsOf(panel).put("coreField", "x".repeat(65));
+        assertRejected("字段名过长", panel);
+    }
+
+    /** 头像最小编排：把唯一那格的控件换成头像 */
+    private static JSONObject avatarPanel() {
+        JSONObject panel = minimalPanel();
+        variantOf(panel).put("control", "avatar");
+        return panel;
+    }
+
+    private static JSONObject propsOf(JSONObject panel) {
+        return variantOf(panel).getJSONObject("controlProps");
+    }
+
     // ---- 构造与反射调用 ----
 
     private static String validate(JSONObject panel) throws Exception {

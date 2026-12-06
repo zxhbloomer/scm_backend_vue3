@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
  *
  * 不用脚本引擎、不做反射调用：表达式来自使用者在列设置里填的内容，一旦能执行任意代码，
  * 等于把整页都交出去。解析只产出下面 {@link Node} 这一棵语法树，求值按节点类型逐个算，
- * 词汇表固定为二元 / 一元运算符与 {@link #FUNCTION_ARITY} 里的 24 个函数。
+ * 词汇表固定为二元 / 一元运算符与 {@link #FUNCTION_ARITY} 里的 25 个函数。
  *
  * 求值边界把异常换成 #VALUE! / #DIV/0! / #NAME? / #CYCLE / #NUM! 五种标记字符串，
  * 一个格子出错只影响这一格，不打断整张列表。
@@ -87,6 +87,7 @@ public final class FormulaEvaluator {
         arity("SUBSTITUTE", 3, 3, "SUBSTITUTE 需要三个参数：文本、查找、替换");
         arity("VALUE", 1, 1, "VALUE 只能有一个参数");
         arity("DAYS", 2, 2, "DAYS 需要两个参数：结束日期、开始日期");
+        arity("COMPANY_CORE", 1, 1, "COMPANY_CORE 只能有一个参数");
     }
 
     private static void arity(String name, int min, int max, String message) {
@@ -863,6 +864,9 @@ public final class FormulaEvaluator {
         if ("DAYS".equals(name)) {
             return daysBetween(values.get(0), values.get(1), arguments);
         }
+        if ("COMPANY_CORE".equals(name)) {
+            return companyCore(toText(values.get(0)));
+        }
         // 剩下的只有 MID：起点从 1 开始，越界返回空串
         int start = Math.max(1, toInteger(values.get(1), nodeLabel(arguments.get(1))));
         int count = Math.max(0, toInteger(values.get(2), nodeLabel(arguments.get(2))));
@@ -944,6 +948,22 @@ public final class FormulaEvaluator {
             }
         }
         throw new FormulaException(ERR_VALUE, label + " 不是数字");
+    }
+
+    /**
+     * 取公司名里的品牌核心词，口径与前端 formatFormula.ts 的 companyCore 一致。
+     *
+     * 五步清洗：去括号及内容、去行政区划前缀、去组织形式后缀、去行业词后缀、去首尾空格。
+     * 剥完为空返回空串，不做截断，也不猜简称。
+     */
+    private static String companyCore(String text) {
+        String name = text == null ? "" : text;
+        name = name.replaceAll("[（(][^）)]*[）)]", "");
+        // 通用写法放在城市名单前：名单里的「深圳」会先吃掉两字，剩「市华为」这种半截
+        name = name.replaceFirst("^([\\u4e00-\\u9fa5]{2,3}(省|市|区|县)|中国|北京|上海|天津|重庆|广东|深圳|杭州|江苏|浙江|四川|成都|湖北|武汉)", "");
+        name = name.replaceFirst("(股份有限公司|有限责任公司|集团有限公司|有限公司|集团|股份|工作室|事务所|中心|厂)$", "");
+        name = name.replaceFirst("(网络科技|信息科技|电子科技|生物科技|科技|信息技术|软件|网络|贸易|商贸|实业|投资|文化传媒|传媒|咨询|管理|工程|物流)$", "");
+        return name.trim();
     }
 
     /** 取一个值参与比较或拼接时的文本形态；空值按空串处理 */
