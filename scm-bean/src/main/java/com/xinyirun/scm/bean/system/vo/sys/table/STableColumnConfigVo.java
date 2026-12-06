@@ -56,6 +56,12 @@ public class STableColumnConfigVo implements Serializable {
     private Integer sort;
 
     /**
+     * 默认排序方向：asc 升序、desc 降序，空表示未设置。
+     * 与上面的 sort 含义不同：sort 是这一列在表格里的显示顺序，sort_dir 表示这一页默认按这一列、按哪个方向排序
+     */
+    private String sort_dir;
+
+    /**
      * 排序的最大最小值
      */
     private Integer max_sort;

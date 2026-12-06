@@ -35,7 +35,8 @@ import static org.mockito.Mockito.when;
  *
  * <p>不起 Spring 容器：mapper 用替身，登录人用 Mockito 静态替身（与既有的
  * STableColumnConfigServiceImplTest 同一写法）。守六件事：校验在写库之前；覆盖不改归属且保留
- * 创建审计；覆盖不许换页面标识；新增写全四个审计列；系统模板归属固定 0；同名自动加副本序号。
+ * 创建审计；覆盖不许换页面标识；新增写全四个审计列；系统模板归属固定 0 且只有业务管理员能换内容；
+ * 同名自动加副本序号。
  */
 class SColumnTemplateSaveTest {
 
@@ -182,7 +183,32 @@ class SColumnTemplateSaveTest {
     }
 
     @Test
-    void refusesCoveringSystemTemplate() {
+    void adminCoversSystemTemplateKeepingNameAndOwner() {
+        SColumnTemplateVo sys = new SColumnTemplateVo();
+        sys.setId(30L);
+        sys.setPage_code(PAGE_CODE);
+        sys.setIs_system(1);
+        sys.setStaff_id(0L);
+        sys.setTpl_name("字典标识");
+        sys.setC_time(LocalDateTime.of(2026, 12, 3, 19, 15, 8));
+        sys.setC_id(1L);
+        when(mapper.selectVoById(30L)).thenReturn(sys);
+
+        service.save(request("改个名字试试", OK_PAYLOAD, 30L, Boolean.FALSE));
+
+        ArgumentCaptor<SColumnTemplateEntity> captor = ArgumentCaptor.forClass(SColumnTemplateEntity.class);
+        verify(mapper).updateById(captor.capture());
+        SColumnTemplateEntity entity = captor.getValue();
+        assertEquals("字典标识", entity.getTpl_name(), "系统模板只换内容，名称不能被改掉");
+        assertEquals(0L, entity.getStaff_id().longValue(), "系统模板归属固定 0");
+        assertEquals(1, entity.getIs_system().intValue());
+        assertEquals(OK_PAYLOAD, entity.getPayload());
+        assertEquals(LocalDateTime.of(2026, 12, 3, 19, 15, 8), entity.getC_time(), "覆盖不能清掉创建时间");
+    }
+
+    @Test
+    void refusesCoveringSystemTemplateForNonAdmin() {
+        security.when(SecurityUtil::getUserSession).thenReturn(session(Boolean.FALSE));
         SColumnTemplateVo sys = new SColumnTemplateVo();
         sys.setId(30L);
         sys.setPage_code(PAGE_CODE);
@@ -192,7 +218,7 @@ class SColumnTemplateSaveTest {
 
         RuntimeException e = assertThrows(RuntimeException.class,
                 () -> service.save(request("字典维护常用列", OK_PAYLOAD, 30L, Boolean.FALSE)));
-        assertEquals("系统模板不能覆盖，请另存为我的模板", e.getMessage());
+        assertEquals("无权修改系统模板，请另存为我的模板", e.getMessage());
         verify(mapper, never()).updateById(any(SColumnTemplateEntity.class));
     }
 

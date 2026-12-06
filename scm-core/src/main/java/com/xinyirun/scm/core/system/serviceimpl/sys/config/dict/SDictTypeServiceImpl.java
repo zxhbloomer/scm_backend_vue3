@@ -1,5 +1,7 @@
 package com.xinyirun.scm.core.system.serviceimpl.sys.config.dict;
 
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.xinyirun.scm.bean.entity.sys.config.dict.SDictTypeEntity;
@@ -13,6 +15,7 @@ import com.xinyirun.scm.bean.system.vo.common.export.ExportFieldItemVo;
 import com.xinyirun.scm.bean.system.vo.common.export.ExportFieldVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictDataVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeExportVo;
+import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeListResultVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeStatisticsVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeVo;
 import com.xinyirun.scm.bean.system.vo.sys.table.STableColumnConfigVo;
@@ -48,6 +51,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * <p>
@@ -83,16 +87,31 @@ public class SDictTypeServiceImpl extends BaseServiceImpl<SDictTypeMapper, SDict
      * 页面允许排序的字段。
      *
      * 排序参数会原样拼进排序子句，能排的只能是表头上有排序图标的字段：
-     * 编码、名称、启用状态、创建时间、更新时间，以及关联员工表带出的创建人、更新人姓名；
-     * 其余字段一律不参与排序，避免请求参数把任意内容带进排序语句。
+     * 编码、名称、创建时间、更新时间，以及关联员工表带出的创建人、更新人姓名；
+     * 其余字段（含启用状态、序号、操作）一律不参与排序，避免请求参数把任意内容带进排序语句。
      */
     private static final Set<String> SORTABLE_FIELDS = Set.of(
-            "code", "name", "is_del", "c_time", "u_time", "c_name", "u_name");
+            "code", "name", "c_time", "u_time", "c_name", "u_name");
 
     /**
-     * 没有指定排序或指定了不允许的字段时使用的排序，按创建时间倒序，与页面默认显示一致
+     * 自定义列排序依据允许的写法：普通标识符。
+     *
+     * 排序依据会拼进 order by，只放行字母、数字、下划线，
+     * 既能用表里已有的字段，也能用查询里起的别名。
      */
-    private static final String DEFAULT_SORT = "-c_time";
+    private static final Pattern SORT_FIELD_PATTERN = Pattern.compile("^[A-Za-z_][A-Za-z0-9_]*$");
+
+    /**
+     * 没有指定排序、也找不到可用的默认排序时使用的排序，按更新时间倒序。
+     *
+     * 更新时间反映最近一次维护，列表首屏先看最近改过的那几条
+     */
+    private static final String DEFAULT_SORT = "-u_time";
+
+    /**
+     * 兜底排序对应的字段名，即 DEFAULT_SORT 去掉负号，回传给页面画表头箭头时用
+     */
+    private static final String DEFAULT_SORT_FIELD = "u_time";
 
     /**
      * 字典类型维护页在页面表里的编码，列配置按它关联；导出字段清单只取这一页的列
@@ -128,7 +147,7 @@ public class SDictTypeServiceImpl extends BaseServiceImpl<SDictTypeMapper, SDict
      * @return 分页后的字典类型数据
      */
     @Override
-    public IPage<SDictTypeVo> selectPage(SDictTypeVo searchCondition) {
+    public SDictTypeListResultVo selectPage(SDictTypeVo searchCondition) {
         // 入参就是这个 VO，外部可以直接把 calcSortSql 绑进来（@JsonIgnore 只管序列化，拦不住请求参数绑定），
         // 所以入口先无条件置空，只允许下面自己编译出来的值写回去
         searchCondition.setCalcSortSql(null);
@@ -136,14 +155,32 @@ public class SDictTypeServiceImpl extends BaseServiceImpl<SDictTypeMapper, SDict
         Page<SDictTypeVo> pageCondition =
             new Page(searchCondition.getPageCondition().getCurrent(), searchCondition.getPageCondition().getSize());
         String calcSortSql = resolveCalcSortSql(searchCondition);
+        // 本次实际生效的排序，随列表一起回传，页面据此画表头箭头
+        String appliedName;
+        String appliedDir;
         if (calcSortSql == null) {
-            // 通过page进行排序，只接受白名单里的字段
-            PageUtil.setSort(pageCondition, resolveSort(searchCondition.getPageCondition().getSort()));
+            // 默认排序可能是普通字段，也可能是自定义列编译出来的公式，两者只能二选一
+            SortResolution resolution = resolveSort(searchCondition.getPageCondition().getSort());
+            if (resolution.calcSortSql() == null) {
+                // 通过page进行排序，只接受白名单里的字段
+                PageUtil.setSort(pageCondition, resolution.fieldSort());
+            } else {
+                searchCondition.setCalcSortSql(resolution.calcSortSql());
+            }
+            appliedName = resolution.name();
+            appliedDir = resolution.dir();
         } else {
             // 计算列排序由 mapper 里的 order by 承担；分页插件这边不能再拼一次排序，否则同一条 SQL 会出现两个 order by
             searchCondition.setCalcSortSql(calcSortSql);
+            // 页面直接按自定义列表头排序时，来源记成请求参数
+            appliedName = searchCondition.getCalcColumn();
+            appliedDir = calcSortSql.toLowerCase().contains(" desc") ? "desc" : "asc";
         }
-        return mapper.selectPage(pageCondition, searchCondition);
+        SDictTypeListResultVo result = new SDictTypeListResultVo();
+        result.setDetail(mapper.selectPage(pageCondition, searchCondition));
+        result.setSortName(appliedName);
+        result.setSortDir(appliedDir);
+        return result;
     }
 
     /**
@@ -174,23 +211,177 @@ public class SDictTypeServiceImpl extends BaseServiceImpl<SDictTypeMapper, SDict
     }
 
     /**
-     * 检查页面传来的排序内容是否可以落到排序子句里。
+     * 解析本次列表要用的排序，结果要么是普通字段排序，要么是自定义列编译出来的排序子句。
      *
-     * 页面传的形式是字段名表示升序、减号加字段名表示降序；不在白名单里就整个换成默认排序，
-     * 不做部分保留，这样调用方拿到的要么是按指定字段排的，要么是按默认的更新时间倒序排的。
+     * 页面传了排序时，先按白名单认普通字段；不是白名单字段就当作自定义列的表头名，
+     * 到当前员工的列设置里找同名自定义列，用它的排序依据编译成 SQL。
+     * 页面没传排序时，取列设置里带方向的第一行：普通列按白名单校验，自定义列编译公式，
+     * 都编译不出来才回到默认排序。
      *
      * @param sort 页面传来的排序内容
-     * @return 可以参与排序的内容
+     * @return 普通字段排序或计算列排序，两者只会有一个有值
      */
-    private String resolveSort(String sort) {
-        if (sort == null || sort.isBlank()) {
-            return DEFAULT_SORT;
+    private SortResolution resolveSort(String sort) {
+        if (sort != null && !sort.isBlank()) {
+            String field = sort.startsWith("-") ? sort.substring(1) : sort;
+            if (SORTABLE_FIELDS.contains(field)) {
+                return SortResolution.byField(sort, field, sort.startsWith("-") ? "desc" : "asc", "request");
+            }
+            // 自定义列的表头名是后台生成的列名，库里没有这一列，改用它的排序依据
+            String calcSortSql = resolveCalcSortSqlOfColumn(
+                field, sort.startsWith("-") ? "desc" : "asc", listColumnConfigRows());
+            String dir = sort.startsWith("-") ? "desc" : "asc";
+            return calcSortSql == null
+                ? SortResolution.byField(DEFAULT_SORT, DEFAULT_SORT_FIELD, "desc", "fallback")
+                : SortResolution.byCalc(calcSortSql, field, dir, "request");
         }
-        String field = sort.startsWith("-") ? sort.substring(1) : sort;
-        if (!SORTABLE_FIELDS.contains(field)) {
-            return DEFAULT_SORT;
+        // 页面没指定排序时，按当前员工在本页列设置里选的默认排序取数；
+        // 列设置里可能有多行，只有设了方向的那一行才算数
+        for (STableColumnConfigVo row : listColumnConfigRows()) {
+            String direction = row.getSort_dir();
+            if (!"asc".equals(direction) && !"desc".equals(direction)) {
+                continue;
+            }
+            // 列组本身不是一列，它的子列各自带自己的配置
+            if (Integer.valueOf(1).equals(row.getIs_group())) {
+                continue;
+            }
+            // 自定义复合列没有物理字段，按它的排序依据编译成 SQL
+            if ("2".equals(row.getColumn_type())) {
+                String calcSortSql = resolveCalcSortSqlOfRow(row, direction, listColumnConfigRows());
+                if (calcSortSql != null) {
+                    return SortResolution.byCalc(calcSortSql, row.getName(), direction, "default");
+                }
+                continue;
+            }
+            String field = row.getName();
+            if (!SORTABLE_FIELDS.contains(field)) {
+                continue;
+            }
+            return SortResolution.byField("desc".equals(direction) ? "-" + field : field, field, direction, "default");
         }
-        return sort;
+        return SortResolution.byField(DEFAULT_SORT, DEFAULT_SORT_FIELD, "desc", "fallback");
+    }
+
+    /**
+     * 取当前员工在本页的列设置行，自定义列的编排（panel_json）只有带明细的查询才返回。
+     *
+     * @return 列设置行；取不到员工身份时返回空集合
+     */
+    private List<STableColumnConfigVo> listColumnConfigRows() {
+        Long staffId = SecurityUtil.getStaff_id();
+        if (staffId == null) {
+            return List.of();
+        }
+        STableColumnConfigVo query = new STableColumnConfigVo();
+        query.setPage_code(PAGE_CODE);
+        List<STableColumnConfigVo> rows = tableColumnConfigMapper.listWithDetails(query, staffId);
+        return rows == null ? List.of() : rows;
+    }
+
+    /**
+     * 按列名找自定义列，把它的排序依据编译成排序子句。
+     *
+     * @param columnName 自定义列的表头名，库里没有这一列
+     * @param direction  排序方向，只认 desc，其余按升序
+     * @param rows       当前员工的列设置行
+     * @return 排序子句；不是自定义列或编不出来时返回 null
+     */
+    private String resolveCalcSortSqlOfColumn(String columnName, String direction, List<STableColumnConfigVo> rows) {
+        for (STableColumnConfigVo row : rows) {
+            if (row == null || !columnName.equals(row.getName())) {
+                continue;
+            }
+            if (!"2".equals(row.getColumn_type())) {
+                continue;
+            }
+            return resolveCalcSortSqlOfRow(row, direction, rows);
+        }
+        return null;
+    }
+
+    /**
+     * 把一条自定义列的排序依据编译成排序子句。
+     *
+     * 排序依据是这一列编排里声明的 sort.field：是本页普通字段就按该字段排序，是其定义过的计算列就下推成 SQL；都没有就不参与排序。
+     *
+     * @param row       列设置行
+     * @param direction 排序方向，只认 desc，其余按升序
+     * @param rows      当前员工的列设置行，用来确认排序依据是本页真实存在的列
+     * @return 排序子句；编不出来时返回 null
+     */
+    private String resolveCalcSortSqlOfRow(STableColumnConfigVo row, String direction, List<STableColumnConfigVo> rows) {
+        String sortField = readPanelSortField(row.getPanel_json());
+        if (sortField == null) {
+            return null;
+        }
+        String order = "desc".equals(direction) ? "desc" : "asc";
+        // 排序依据是普通字段或查询别名时直接按它排序，不需要计算列定义；
+        // 字段必须在白名单或本页列设置里出现过，否则编进 order by 会让整页报 Unknown column
+        if (SORT_FIELD_PATTERN.matcher(sortField).matches() && isKnownColumn(sortField, rows)) {
+            return sortField + " " + order + ", t.id";
+        }
+        return calcSortResolver.resolve(PAGE_CODE, row.getName(), sortField + ":" + direction, "t");
+    }
+
+    /**
+     * 判断排序依据是不是本页真实存在的列，白名单之外只认列设置行里出现过的列名。
+     *
+     * @param field 排序依据字段名
+     * @param rows  当前员工的列设置行
+     * @return 存在时返回 true
+     */
+    private boolean isKnownColumn(String field, List<STableColumnConfigVo> rows) {
+        if (SORTABLE_FIELDS.contains(field)) {
+            return true;
+        }
+        for (STableColumnConfigVo row : rows) {
+            if (row != null && field.equals(row.getName())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 从列编排里取排序依据字段。
+     *
+     * @param panelJson 列的编排 JSON，可能为空或结构不对
+     * @return 排序依据字段名；没有声明时返回 null
+     */
+    private String readPanelSortField(String panelJson) {
+        if (panelJson == null || panelJson.isBlank()) {
+            return null;
+        }
+        try {
+            JSONObject panel = JSON.parseObject(panelJson);
+            JSONObject sort = panel == null ? null : panel.getJSONObject("sort");
+            String field = sort == null ? null : sort.getString("field");
+            return field == null || field.isBlank() ? null : field.trim();
+        } catch (RuntimeException e) {
+            log.warn("列编排解析失败，本次不按自定义列排序：{}", e.getMessage());
+            return null;
+        }
+    }
+
+    /**
+     * 默认排序的解析结果：普通字段排序与自定义列排序只能二选一，同时带上回显用的列名、方向与来源。
+     *
+     * @param fieldSort   交给分页插件排序的字段，减号开头表示倒序
+     * @param calcSortSql 交给 mapper 的分页排序子句
+     * @param name        实际生效的排序字段名，前端据此画表头箭头
+     * @param dir         排序方向，asc 或 desc
+     * @param source      排序来源：request 页面传的、default 列设置里的、fallback 兜底
+     */
+    private record SortResolution(String fieldSort, String calcSortSql, String name, String dir, String source) {
+
+        static SortResolution byField(String fieldSort, String name, String dir, String source) {
+            return new SortResolution(fieldSort, null, name, dir, source);
+        }
+
+        static SortResolution byCalc(String calcSortSql, String name, String dir, String source) {
+            return new SortResolution(null, calcSortSql, name, dir, source);
+        }
     }
 
     /**

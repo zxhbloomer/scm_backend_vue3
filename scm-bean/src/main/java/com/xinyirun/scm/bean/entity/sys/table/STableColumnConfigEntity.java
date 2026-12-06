@@ -66,6 +66,12 @@ public class STableColumnConfigEntity implements Serializable {
     private Integer sort;
 
     /**
+     * 默认排序方向：asc 升序、desc 降序，空表示未设置
+     */
+    @TableField("sort_dir")
+    private String sort_dir;
+
+    /**
      * 系统保留列：1 表示系统列（序号、操作），0 或空表示普通列
      */
     @TableField("fix")

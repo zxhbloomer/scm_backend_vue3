@@ -459,9 +459,10 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
             }
         }
 
-        STableColumnConfigVo deleteCondition = new STableColumnConfigVo();
-        deleteCondition.setPage_code(pageCode);
-        mapper.delete(deleteCondition, staffId);
+        if (existingConfigs != null && !existingConfigs.isEmpty()) {
+            List<Integer> configIds = existingConfigs.stream().map(STableColumnConfigVo::getId).toList();
+            mapper.deleteBatchIds(configIds);
+        }
     }
 
     /**
@@ -1266,6 +1267,7 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
             mainEntity.setName(vo.getName());
             mainEntity.setLabel(vo.getLabel());
             mainEntity.setSort(i);
+            mainEntity.setSort_dir(vo.getSort_dir());
             mainEntity.setTable_code(ctx.getTableCode());
             mainEntity.setTable_id(ctx.getTableId());
             mainEntity.setStaff_id(ctx.getStaffId());

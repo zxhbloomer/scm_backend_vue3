@@ -10,6 +10,7 @@ import com.xinyirun.scm.bean.system.vo.common.export.ExportFieldVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictDataVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeExportConfigVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeExportVo;
+import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeListResultVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeSettingVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeStatisticsVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeVo;
@@ -106,9 +107,8 @@ public class DictTypeController extends SystemBaseController {
     // @ApiOperation(value = "根据参数id，获取字典主表信息")
     @PostMapping("/list")
     @ResponseBody
-    public ResponseEntity<JsonResultAo<IPage<SDictTypeVo>>> list(@RequestBody(required = false) SDictTypeVo searchCondition) {
-        IPage<SDictTypeVo> page = isDictTypeService.selectPage(searchCondition);
-        return ResponseEntity.ok().body(ResultUtil.OK(page));
+    public ResponseEntity<JsonResultAo<SDictTypeListResultVo>> list(@RequestBody(required = false) SDictTypeVo searchCondition) {
+        return ResponseEntity.ok().body(ResultUtil.OK(isDictTypeService.selectPage(searchCondition)));
     }
 
     @SysLogAnnotion("按编码与名称统计字典类型的数量")
@@ -324,8 +324,7 @@ public class DictTypeController extends SystemBaseController {
         if ("all".equals(scope)) {
             mainList = isDictTypeService.selectForExport(new SDictTypeVo());
         } else if ("page".equals(scope)) {
-            IPage<SDictTypeVo> page = isDictTypeService.selectPage(condition);
-            mainList = page.getRecords();
+            mainList = isDictTypeService.selectPage(condition).getDetail().getRecords();
         } else {
             mainList = isDictTypeService.selectForExport(condition);
         }

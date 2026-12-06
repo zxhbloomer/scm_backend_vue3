@@ -7,6 +7,7 @@ import com.xinyirun.scm.bean.system.ao.result.InsertResultAo;
 import com.xinyirun.scm.bean.system.ao.result.UpdateResultAo;
 import com.xinyirun.scm.bean.system.vo.common.export.ExportFieldVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeExportVo;
+import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeListResultVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeStatisticsVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeVo;
 
@@ -27,9 +28,9 @@ public interface ISDictTypeService extends IService<SDictTypeEntity> {
      * 返回值用视图对象承接，实体类只用于新增、修改、删除。
      *
      * @param searchCondition 查询条件
-     * @return 分页后的字典类型数据，每行带最后修改人的姓名
+     * @return 分页数据，以及本次实际生效的排序
      */
-    IPage<SDictTypeVo> selectPage(SDictTypeVo searchCondition) ;
+    SDictTypeListResultVo selectPage(SDictTypeVo searchCondition) ;
 
     /**
      * 获取所有数据

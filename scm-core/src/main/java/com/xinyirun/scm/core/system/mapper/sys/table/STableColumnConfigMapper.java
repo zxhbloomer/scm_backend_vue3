@@ -30,6 +30,7 @@ public interface STableColumnConfigMapper extends BaseMapper<STableColumnConfigE
             t1.NAME,
             t1.label,
             t1.sort,
+            t1.sort_dir,
             t1.fix,
             t1.pin,
             t2.NAME table_name,
@@ -52,20 +53,6 @@ public interface STableColumnConfigMapper extends BaseMapper<STableColumnConfigE
     List<STableColumnConfigVo> list(@Param("p1") STableColumnConfigVo searchCondition,
                                     @Param("staffId") Long staffId);
 
-    /**
-     * 删除列表数据 - 基于页面代码和员工ID，只删当前员工本人的配置
-     */
-    @Delete("""
-        DELETE t1
-        FROM 
-            s_table_column_config t1
-            INNER JOIN s_table_config t2 ON t1.table_code = t2.CODE
-        WHERE TRUE
-            AND t2.page_code = #{p1.page_code,jdbcType=VARCHAR}
-            AND t1.staff_id = #{staffId,jdbcType=BIGINT}
-        """)
-    void delete(@Param("p1") STableColumnConfigVo searchCondition,
-                @Param("staffId") Long staffId);
 
     /**
      * check用户数据是否与original数据一致
@@ -146,6 +133,7 @@ public interface STableColumnConfigMapper extends BaseMapper<STableColumnConfigE
             t1.NAME,
             t1.label,
             t1.sort,
+            t1.sort_dir,
             t1.fix,
             t1.pin,
             t2.NAME table_name,

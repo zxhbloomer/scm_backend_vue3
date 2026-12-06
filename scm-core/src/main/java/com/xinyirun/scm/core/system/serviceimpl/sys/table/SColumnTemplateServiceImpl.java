@@ -97,14 +97,17 @@ public class SColumnTemplateServiceImpl implements ISColumnTemplateService {
         Long currentStaffId = SecurityUtil.getStaff_id();
         Long currentUserId = SecurityUtil.getLoginUser_id();
         boolean overwrite = old != null;
+        boolean systemTarget = overwrite && Integer.valueOf(1).equals(old.getIs_system());
         if (overwrite) {
             if (!pageCode.equals(old.getPage_code())) {
                 throw new RuntimeException("模板不存在或已删除");
             }
-            if (Integer.valueOf(1).equals(old.getIs_system())) {
-                throw new RuntimeException("系统模板不能覆盖，请另存为我的模板");
-            }
-            if (!currentStaffId.equals(old.getStaff_id())) {
+            if (systemTarget) {
+                // 系统模板全员共用，换掉编排影响所有人：只放行业务管理员，名称与归属仍不动
+                if (!Boolean.TRUE.equals(SecurityUtil.getUserSession().getUser_info().getIs_biz_admin())) {
+                    throw new RuntimeException("无权修改系统模板，请另存为我的模板");
+                }
+            } else if (!currentStaffId.equals(old.getStaff_id())) {
                 throw new RuntimeException("只能操作自己的模板");
             }
             if (Boolean.TRUE.equals(vo.getSave_as_system())) {
@@ -118,7 +121,10 @@ public class SColumnTemplateServiceImpl implements ISColumnTemplateService {
         boolean asSystem = !overwrite && Boolean.TRUE.equals(vo.getSave_as_system());
         Long staffId = overwrite ? old.getStaff_id() : (asSystem ? 0L : currentStaffId);
         Integer isSystem = overwrite ? old.getIs_system() : (asSystem ? Integer.valueOf(1) : Integer.valueOf(0));
-        String finalName = uniqueName(pageCode, staffId, isSystem, name, overwrite ? old.getId() : 0L);
+        // 系统模板只换内容，名称留给全员看到的那一个
+        String finalName = systemTarget
+                ? old.getTpl_name()
+                : uniqueName(pageCode, staffId, isSystem, name, overwrite ? old.getId() : 0L);
 
         SColumnTemplateEntity entity = new SColumnTemplateEntity();
         entity.setId(overwrite ? old.getId() : null);
@@ -168,9 +174,11 @@ public class SColumnTemplateServiceImpl implements ISColumnTemplateService {
             throw new RuntimeException("模板不存在或已删除");
         }
         if (Integer.valueOf(1).equals(old.getIs_system())) {
-            throw new RuntimeException("系统模板不能删除");
-        }
-        if (!SecurityUtil.getStaff_id().equals(old.getStaff_id())) {
+            // 系统模板全员共用，删掉影响所有人：只放行业务管理员
+            if (!Boolean.TRUE.equals(SecurityUtil.getUserSession().getUser_info().getIs_biz_admin())) {
+                throw new RuntimeException("无权删除系统模板");
+            }
+        } else if (!SecurityUtil.getStaff_id().equals(old.getStaff_id())) {
             throw new RuntimeException("只能操作自己的模板");
         }
         sColumnTemplateMapper.deleteById(id);
