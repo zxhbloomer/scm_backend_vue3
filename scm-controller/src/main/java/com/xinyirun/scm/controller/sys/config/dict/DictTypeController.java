@@ -155,7 +155,7 @@ public class DictTypeController extends SystemBaseController {
     @PostMapping("/save")
     @ResponseBody
     @RepeatSubmitAnnotion
-    public ResponseEntity<JsonResultAo<SDictTypeVo>> save(@RequestBody(required = false) SDictTypeEntity bean) {
+    public ResponseEntity<JsonResultAo<SDictTypeVo>> save(@RequestBody SDictTypeVo bean) {
 
         if(isDictTypeService.update(bean).isSuccess()){
             SDictTypeVo vo = (SDictTypeVo) BeanUtilsSupport.copyProperties(isDictTypeService.getById(bean.getId()), SDictTypeVo.class);
@@ -170,7 +170,7 @@ public class DictTypeController extends SystemBaseController {
     @PostMapping("/insert")
     @ResponseBody
     @RepeatSubmitAnnotion
-    public ResponseEntity<JsonResultAo<SDictTypeVo>> insert(@RequestBody(required = false) SDictTypeEntity bean) {
+    public ResponseEntity<JsonResultAo<SDictTypeVo>> insert(@RequestBody SDictTypeVo bean) {
         if(isDictTypeService.insert(bean).isSuccess()){
             SDictTypeVo vo = (SDictTypeVo) BeanUtilsSupport.copyProperties(isDictTypeService.getById(bean.getId()), SDictTypeVo.class);
             return ResponseEntity.ok().body(ResultUtil.OK(vo,"插入成功"));

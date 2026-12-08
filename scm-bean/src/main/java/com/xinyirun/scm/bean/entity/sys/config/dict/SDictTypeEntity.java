@@ -2,6 +2,8 @@ package com.xinyirun.scm.bean.entity.sys.config.dict;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.xinyirun.scm.bean.entity.base.entity.v1.BaseEntity;
+import com.xinyirun.scm.common.annotations.DataChangeEntityAnnotation;
+import com.xinyirun.scm.common.annotations.DataChangeLabelAnnotation;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -22,6 +24,9 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode(callSuper = false)
 //@Accessors(chain = false)
+@DataChangeEntityAnnotation(
+        value = "字典类型表",
+        type = "com.xinyirun.scm.core.system.serviceimpl.log.datachange.sysconfig.dict.DataChangeStrategySDictTypeEntityServiceImpl")
 @TableName("s_dict_type")
 public class SDictTypeEntity extends BaseEntity<SDictTypeEntity> implements Serializable {
 
@@ -35,24 +40,28 @@ public class SDictTypeEntity extends BaseEntity<SDictTypeEntity> implements Seri
     /**
      * 字典名称
      */
+    @DataChangeLabelAnnotation("字典名称")
     @TableField("name")
     private String name;
 
     /**
      * 字典类型：唯一
      */
+    @DataChangeLabelAnnotation("字典编码")
     @TableField("code")
     private String code;
 
     /**
      * 说明
      */
+    @DataChangeLabelAnnotation("说明")
     @TableField("descr")
     private String descr;
 
     /**
      * 是否删除
      */
+    @DataChangeLabelAnnotation("是否删除")
     @TableField(value = "is_del", fill = FieldFill.INSERT)
     private Boolean is_del;
 

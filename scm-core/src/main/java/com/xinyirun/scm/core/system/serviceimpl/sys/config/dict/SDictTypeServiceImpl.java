@@ -4,6 +4,7 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.xinyirun.scm.bean.entity.sys.config.dict.SDictDataEntity;
 import com.xinyirun.scm.bean.entity.sys.config.dict.SDictTypeEntity;
 import com.xinyirun.scm.bean.system.ao.result.CheckResultAo;
 import com.xinyirun.scm.bean.system.ao.result.InsertResultAo;
@@ -22,6 +23,7 @@ import com.xinyirun.scm.bean.system.vo.sys.table.STableColumnConfigVo;
 import com.xinyirun.scm.bean.utils.security.SecurityUtil;
 import com.xinyirun.scm.common.constant.SystemConstants;
 import com.xinyirun.scm.common.exception.system.BusinessException;
+import com.xinyirun.scm.common.exception.system.UpdateErrorException;
 import com.xinyirun.scm.common.utils.bean.BeanUtilsSupport;
 import com.xinyirun.scm.common.utils.datasource.DataSourceHelper;
 import com.xinyirun.scm.core.system.mapper.sys.config.dict.SDictDataMapper;
@@ -441,44 +443,106 @@ public class SDictTypeServiceImpl extends BaseServiceImpl<SDictTypeMapper, SDict
     }
 
     /**
-     * 插入一条记录（选择字段，策略插入）
-     * @param entity 实体对象
-     * @return
+     * 新增字典类型，并逐行写入页面提交的键值明细
+     *
+     * @param vo 字典类型与键值明细
+     * @return 影响行数
      */
     @CacheEvict(value = SystemConstants.CACHE_PC.CACHE_DICT_TYPE, 
-                key = "T(com.xinyirun.scm.common.utils.datasource.DataSourceHelper).getCurrentDataSourceName() + '::' + #entity.code")
+                key = "T(com.xinyirun.scm.common.utils.datasource.DataSourceHelper).getCurrentDataSourceName() + '::' + #vo.code")
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public InsertResultAo<Integer> insert(SDictTypeEntity entity) {
-        // 插入前check
-        CheckResultAo cr = checkLogic(entity.getCode());
+    public InsertResultAo<Integer> insert(SDictTypeVo vo) {
+        // 插入前check，新增没有自身id可排除
+        CheckResultAo cr = checkLogic(vo.getCode(), null);
         if (!cr.isSuccess()) {
             throw new BusinessException(cr.getMessage());
         }
-        entity.setIs_del(false);
+        SDictTypeEntity entity = (SDictTypeEntity) BeanUtilsSupport.copyProperties(vo, SDictTypeEntity.class);
+        entity.setId(null);
+        entity.setIs_del(vo.getIs_del() == null ? Boolean.FALSE : vo.getIs_del());
         // 插入逻辑保存
-        return InsertResultUtil.OK(mapper.insert(entity));
+        int rows = mapper.insert(entity);
+        // 主键由数据库自增回填，子表按这个 id 挂上去
+        saveItems(entity.getId(), entity.getCode(), vo.getDictDataList());
+        vo.setId(entity.getId());
+        return InsertResultUtil.OK(rows);
     }
 
     /**
-     * 更新一条记录（选择字段，策略更新）
-     * @param entity 实体对象
-     * @return
+     * 修改字典类型，并逐行写入页面提交的键值明细
+     *
+     * @param vo 字典类型与键值明细，必须带 id 与 dbversion
+     * @return 影响行数
      */
     @CacheEvict(value = SystemConstants.CACHE_PC.CACHE_DICT_TYPE, 
-                key = "T(com.xinyirun.scm.common.utils.datasource.DataSourceHelper).getCurrentDataSourceName() + '::' + #entity.code")
+                key = "T(com.xinyirun.scm.common.utils.datasource.DataSourceHelper).getCurrentDataSourceName() + '::' + #vo.code")
     @Transactional(rollbackFor = Exception.class)
     @Override
-    public UpdateResultAo<Integer> update(SDictTypeEntity entity) {
-        // 更新前check
-        CheckResultAo cr = checkLogic(entity.getCode());
-        if (!cr.isSuccess()) {
-            throw new BusinessException(cr.getMessage());
+    public UpdateResultAo<Integer> update(SDictTypeVo vo) {
+        if (vo.getId() == null) {
+            throw new BusinessException("缺少字典类型id，无法修改。");
         }
+        // 编码锁定为不可修改：库里历史遗留的重复编码仍能改名称与键值；编码是缓存键的一部分，改了旧缓存没人清
+        SDictTypeVo db = selectByCode(vo.getCode(), null).stream()
+                .filter(item -> vo.getId().equals(item.getId()))
+                .findFirst()
+                .orElse(null);
+        if (db == null) {
+            throw new BusinessException("字典类型不存在或编码已变更，请刷新后重试。");
+        }
+        SDictTypeEntity entity = (SDictTypeEntity) BeanUtilsSupport.copyProperties(vo, SDictTypeEntity.class);
         // 更新逻辑保存
-//        entity.setU_id(null);
-//        entity.setU_time(null);
-        return UpdateResultUtil.OK(mapper.updateById(entity));
+        int rows = mapper.updateById(entity);
+        if (rows == 0) {
+            throw new UpdateErrorException("保存的数据已经被修改，请查询后重新编辑更新。");
+        }
+        saveItems(entity.getId(), db.getCode(), vo.getDictDataList());
+        return UpdateResultUtil.OK(rows);
+    }
+
+    /**
+     * 逐行写键值明细：有 id 的行走更新，无 id 的行走新增；不物理删除，停用由 is_del 表达
+     *
+     * @param typeId 字典类型 id
+     * @param typeCode 字典类型编码，写进子表的 code 列
+     * @param items 页面提交的键值明细，顺序即排序号
+     */
+    private void saveItems(Long typeId, String typeCode, List<SDictDataVo> items) {
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+        for (int i = 0; i < items.size(); i++) {
+            SDictDataVo item = items.get(i);
+            SDictDataEntity entity = (SDictDataEntity) BeanUtilsSupport.copyProperties(item, SDictDataEntity.class);
+            if (entity.getId() != null) {
+                // 行必须属于当前类型，避免把别处的行 id 提交过来改到别的字典上
+                SDictDataVo exists = dictDataMapper.selectId(entity.getId());
+                if (exists == null || !typeId.equals(exists.getDict_type_id())) {
+                    throw new BusinessException("键值明细与当前字典类型不匹配，请刷新后重试。");
+                }
+            }
+            // 同类型下键不能重复；停用的行也占位，所以查重不过滤 is_del
+            List<SDictDataEntity> same = dictDataMapper.selectByDictValue(entity.getDict_value(), typeId, entity.getId());
+            if (!same.isEmpty()) {
+                throw new BusinessException("键值「" + entity.getDict_value() + "」重复。");
+            }
+            entity.setDict_type_id(typeId);
+            entity.setCode(typeCode);
+            entity.setSort(i + 1);
+            if (entity.getIs_del() == null) {
+                entity.setIs_del(Boolean.FALSE);
+            }
+            if (entity.getId() == null) {
+                dictDataMapper.insert(entity);
+            } else {
+                // 行被别处改过时 dbversion 对不上，updateById 返回 0；不能当成功，否则这次改动静默丢掉
+                int rows = dictDataMapper.updateById(entity);
+                if (rows == 0) {
+                    throw new UpdateErrorException("键值「" + entity.getDict_value() + "」已被修改，请刷新后重新编辑。");
+                }
+            }
+        }
     }
 
     /**
@@ -488,9 +552,9 @@ public class SDictTypeServiceImpl extends BaseServiceImpl<SDictTypeMapper, SDict
      * @return
      */
     @Override
-    public List<SDictTypeVo> selectByCode(String code) {
+    public List<SDictTypeVo> selectByCode(String code, Long selfId) {
         // 查询 数据
-        List<SDictTypeVo> list = mapper.selectByCode(code);
+        List<SDictTypeVo> list = mapper.selectByCode(code, selfId);
         return list;
     }
 
@@ -664,10 +728,10 @@ public class SDictTypeServiceImpl extends BaseServiceImpl<SDictTypeMapper, SDict
      * check逻辑
      * @return
      */
-    public CheckResultAo checkLogic(String _code){
-        // code查重
-        List<SDictTypeVo> list = selectByCode(_code);
-        if(list.size() > 1){
+    public CheckResultAo checkLogic(String _code, Long selfId){
+        // code查重，新增时库里有一条同编码记录即为重复
+        List<SDictTypeVo> list = selectByCode(_code, selfId);
+        if(list.size() > 0){
             return CheckResultUtil.NG("字典类型出现重复", list);
         }
 

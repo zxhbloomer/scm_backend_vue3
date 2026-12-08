@@ -36,15 +36,26 @@ public interface SDictTypeMapper extends BaseMapper<SDictTypeEntity> {
     // 计算列排序：内容由 service 用 FormulaSqlCompiler 编译并再校验一次，不来自请求参数
     @Select("""
         <script>
-        select t.*, ms.name as u_name, cs.name as c_name
-        from s_dict_type t
-        left join m_staff ms on ms.id = t.u_id
-        left join m_staff cs on cs.id = t.c_id
-        where true
-        <if test="p1.code != null and p1.code != ''"> and t.code like CONCAT('%', #{p1.code}, '%') </if>
-        <if test="p1.name != null and p1.name != ''"> and t.name like CONCAT('%', #{p1.name}, '%') </if>
-        <if test="p1.is_del != null"> and t.is_del = #{p1.is_del} </if>
-        <if test="p1.calcSortSql != null and p1.calcSortSql != ''"> order by ${p1.calcSortSql} </if>
+            SELECT
+                t.*,
+                ms.name as u_name,
+                cs.name as c_name
+            FROM s_dict_type t
+                LEFT JOIN m_staff ms ON ms.id = t.u_id
+                LEFT JOIN m_staff cs ON cs.id = t.c_id
+            WHERE true
+                <if test="p1.code != null and p1.code != ''">
+                    AND t.code LIKE CONCAT('%', #{p1.code}, '%')
+                </if>
+                <if test="p1.name != null and p1.name != ''">
+                    AND t.name LIKE CONCAT('%', #{p1.name}, '%')
+                </if>
+                <if test="p1.is_del != null">
+                    AND t.is_del = #{p1.is_del}
+                </if>
+                <if test="p1.calcSortSql != null and p1.calcSortSql != ''">
+                    ORDER BY ${p1.calcSortSql}
+                </if>
         </script>
         """)
     IPage<SDictTypeVo> selectPage(Page page, @Param("p1") SDictTypeVo searchCondition );
@@ -59,14 +70,23 @@ public interface SDictTypeMapper extends BaseMapper<SDictTypeEntity> {
      */
     @Select("""
         <script>
-        select t.*, ms.name as u_name, cs.name as c_name
-        from s_dict_type t
-        left join m_staff ms on ms.id = t.u_id
-        left join m_staff cs on cs.id = t.c_id
-        where true
-        <if test="p1.code != null and p1.code != ''"> and t.code like CONCAT('%', #{p1.code}, '%') </if>
-        <if test="p1.name != null and p1.name != ''"> and t.name like CONCAT('%', #{p1.name}, '%') </if>
-        <if test="p1.is_del != null"> and t.is_del = #{p1.is_del} </if>
+            SELECT
+                t.*,
+                ms.name as u_name,
+                cs.name as c_name
+            FROM s_dict_type t
+                LEFT JOIN m_staff ms ON ms.id = t.u_id
+                LEFT JOIN m_staff cs ON cs.id = t.c_id
+            WHERE true
+                <if test="p1.code != null and p1.code != ''">
+                    AND t.code LIKE CONCAT('%', #{p1.code}, '%')
+                </if>
+                <if test="p1.name != null and p1.name != ''">
+                    AND t.name LIKE CONCAT('%', #{p1.name}, '%')
+                </if>
+                <if test="p1.is_del != null">
+                    AND t.is_del = #{p1.is_del}
+                </if>
         </script>
         """)
     List<SDictTypeVo> select(@Param("p1") SDictTypeVo searchCondition );
@@ -83,13 +103,21 @@ public interface SDictTypeMapper extends BaseMapper<SDictTypeEntity> {
      */
     @Select("""
         <script>
-        select count(*) as total, coalesce(sum(case when t.is_del = 0 then 1 else 0 end),
-        0) as normal, coalesce(sum(case when t.is_del = 1 then 1 else 0 end), 0) as disabled
-        from s_dict_type t
-        where true
-        <if test="p1.code != null and p1.code != ''"> and t.code like CONCAT('%', #{p1.code}, '%') </if>
-        <if test="p1.name != null and p1.name != ''"> and t.name like CONCAT('%', #{p1.name}, '%') </if>
-        <if test="p1.is_del != null"> and t.is_del = #{p1.is_del} </if>
+            SELECT
+                count(*) as total,
+                coalesce(sum(CASE WHEN t.is_del = 0 THEN 1 ELSE 0 END), 0) as normal,
+                coalesce(sum(CASE WHEN t.is_del = 1 THEN 1 ELSE 0 END), 0) as disabled
+            FROM s_dict_type t
+            WHERE true
+                <if test="p1.code != null and p1.code != ''">
+                    AND t.code LIKE CONCAT('%', #{p1.code}, '%')
+                </if>
+                <if test="p1.name != null and p1.name != ''">
+                    AND t.name LIKE CONCAT('%', #{p1.name}, '%')
+                </if>
+                <if test="p1.is_del != null">
+                    AND t.is_del = #{p1.is_del}
+                </if>
         </script>
         """)
     SDictTypeStatisticsVo selectStatistics(@Param("p1") SDictTypeVo searchCondition );
@@ -101,26 +129,30 @@ public interface SDictTypeMapper extends BaseMapper<SDictTypeEntity> {
      */
     @Select("""
         <script>
-        select t.*
-        from s_dict_type t
-        where t.id in
-        <foreach collection='p1' item='item' index='index' open='(' separator=',' close=')'> #{item.id} </foreach>
+            SELECT t.*
+            FROM s_dict_type t
+            WHERE t.id IN
+            <foreach collection='p1' item='item' index='index' open='(' separator=',' close=')'>
+                #{item.id}
+            </foreach>
         </script>
         """)
     List<SDictTypeVo> selectIdsIn(@Param("p1") List<SDictTypeVo> searchCondition );
 
     /**
-     * 按条件获取所有数据，没有分页
-     * @param code
-     * @return
+     * 按编码获取数据，用于编码查重。
+     * @param code 字典类型编码
+     * @param selfId 修改时排除自身的id，新增传null
+     * @return 同编码的字典类型
      */
     @Select("""
-        select t.*
-        from s_dict_type t
-        where true
-        and t.code = #{p1}
+        SELECT t.*
+        FROM s_dict_type t
+        WHERE true
+            AND t.code = #{p1}
+            AND (t.id <> #{p2,jdbcType=BIGINT} OR #{p2,jdbcType=BIGINT} IS NULL)
         """)
-    List<SDictTypeVo> selectByCode(@Param("p1") String code);
+    List<SDictTypeVo> selectByCode(@Param("p1") String code, @Param("p2") Long selfId);
 
     /**
      * 部分导出
@@ -129,10 +161,18 @@ public interface SDictTypeMapper extends BaseMapper<SDictTypeEntity> {
      */
     @Select("""
         <script>
-        select t.name, t.code, t.descr, if(t.is_del, '已删除', '未删除') is_del, t.u_time, @row_num:= @row_num+ 1 as no
-        from s_dict_type t ,(select @row_num:=0) t3
-        where t.id in
-        <foreach collection='p1' item='item' index='index' open='(' separator=',' close=')'> #{item.id} </foreach>
+            SELECT
+                t.name,
+                t.code,
+                t.descr,
+                if(t.is_del, '已删除', '未删除') is_del,
+                t.u_time,
+                @row_num:= @row_num + 1 as no
+            FROM s_dict_type t, (SELECT @row_num:=0) t3
+            WHERE t.id IN
+            <foreach collection='p1' item='item' index='index' open='(' separator=',' close=')'>
+                #{item.id}
+            </foreach>
         </script>
         """)
     List<SDictTypeExportVo> selectListExport(@Param("p1") List<SDictTypeVo> searchConditionList);
@@ -148,12 +188,24 @@ public interface SDictTypeMapper extends BaseMapper<SDictTypeEntity> {
      */
     @Select("""
         <script>
-        select t.name, t.code, t.descr, if(t.is_del, '已删除', '未删除') is_del, t.u_time, @row_num:= @row_num+ 1 as no
-        from s_dict_type t ,(select @row_num:=0) t3
-        where true
-        <if test='p1.code != null and p1.code.length() > 0'> and t.code like CONCAT('%', #{p1.code}, '%') </if>
-        <if test='p1.name != null and p1.name.length() > 0'> and t.name like CONCAT('%', #{p1.name}, '%') </if>
-        <if test='p1.is_del != null'> and t.is_del = #{p1.is_del} </if>
+            SELECT
+                t.name,
+                t.code,
+                t.descr,
+                if(t.is_del, '已删除', '未删除') is_del,
+                t.u_time,
+                @row_num:= @row_num + 1 as no
+            FROM s_dict_type t, (SELECT @row_num:=0) t3
+            WHERE true
+                <if test='p1.code != null and p1.code.length() > 0'>
+                    AND t.code LIKE CONCAT('%', #{p1.code}, '%')
+                </if>
+                <if test='p1.name != null and p1.name.length() > 0'>
+                    AND t.name LIKE CONCAT('%', #{p1.name}, '%')
+                </if>
+                <if test='p1.is_del != null'>
+                    AND t.is_del = #{p1.is_del}
+                </if>
         </script>
         """)
     List<SDictTypeExportVo> selectAllExport(@Param("p1") SDictTypeVo searchCondition);
@@ -168,13 +220,27 @@ public interface SDictTypeMapper extends BaseMapper<SDictTypeEntity> {
      */
     @Select("""
         <script>
-        select t.id, t.code, t.name, t.descr, t.is_del, t.u_time, ms.name as u_name
-        from s_dict_type t
-        left join m_staff ms on ms.id = t.u_id
-        where true
-        <if test='p1.code != null and p1.code.length() > 0'> and t.code like CONCAT('%', #{p1.code}, '%') </if>
-        <if test='p1.name != null and p1.name.length() > 0'> and t.name like CONCAT('%', #{p1.name}, '%') </if>
-        <if test='p1.is_del != null'> and t.is_del = #{p1.is_del} </if> order by t.u_time desc, t.id desc
+            SELECT
+                t.id,
+                t.code,
+                t.name,
+                t.descr,
+                t.is_del,
+                t.u_time,
+                ms.name as u_name
+            FROM s_dict_type t
+                LEFT JOIN m_staff ms ON ms.id = t.u_id
+            WHERE true
+                <if test='p1.code != null and p1.code.length() > 0'>
+                    AND t.code LIKE CONCAT('%', #{p1.code}, '%')
+                </if>
+                <if test='p1.name != null and p1.name.length() > 0'>
+                    AND t.name LIKE CONCAT('%', #{p1.name}, '%')
+                </if>
+                <if test='p1.is_del != null'>
+                    AND t.is_del = #{p1.is_del}
+                </if>
+            ORDER BY t.u_time DESC, t.id DESC
         </script>
         """)
     List<SDictTypeVo> selectForExport(@Param("p1") SDictTypeVo searchCondition);

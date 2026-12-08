@@ -2,6 +2,8 @@ package com.xinyirun.scm.bean.entity.sys.config.dict;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.xinyirun.scm.bean.entity.base.entity.v1.BaseEntity;
+import com.xinyirun.scm.common.annotations.DataChangeEntityAnnotation;
+import com.xinyirun.scm.common.annotations.DataChangeLabelAnnotation;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -20,6 +22,9 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
+@DataChangeEntityAnnotation(
+        value = "字典数据表",
+        type = "com.xinyirun.scm.core.system.serviceimpl.log.datachange.sysconfig.dict.DataChangeStrategySDictDataEntityServiceImpl")
 @TableName("s_dict_data")
 public class SDictDataEntity extends BaseEntity<SDictDataEntity> implements Serializable {
 
@@ -30,54 +35,65 @@ public class SDictDataEntity extends BaseEntity<SDictDataEntity> implements Seri
     /**
      * 字典类型表code
      */
+    @DataChangeLabelAnnotation("字典编码")
     @TableField("code")
     private String code;
 
     /**
      * 字典类型表id主键
      */
+    @DataChangeLabelAnnotation("所属类型ID")
     @TableField("dict_type_id")
     private Long dict_type_id;
 
     /**
      * 字典排序
      */
+    @DataChangeLabelAnnotation("字典排序")
     @TableField("sort")
     private Integer sort;
 
     /**
      * 字典标签
      */
+    @DataChangeLabelAnnotation("字典标签")
     @TableField("label")
     private String label;
 
     /**
      * 字典键值
      */
+    @DataChangeLabelAnnotation("字典键值")
     @TableField("dict_value")
     private String dict_value;
 
     /**
      * 说明
      */
+    @DataChangeLabelAnnotation("说明")
     @TableField("descr")
     private String descr;
 
     /**
      * 额外配置1～4
      */
+    @DataChangeLabelAnnotation("扩展配置1")
     @TableField("extra1")
     private String extra1;
+    @DataChangeLabelAnnotation("扩展配置2")
     @TableField("extra2")
     private String extra2;
+    @DataChangeLabelAnnotation("扩展配置3")
     @TableField("extra3")
     private String extra3;
+    @DataChangeLabelAnnotation("扩展配置4")
     @TableField("extra4")
     private String extra4;
 
     /**
      * 是否删除
      */
+    @DataChangeLabelAnnotation("是否删除")
     @TableField(value = "is_del", fill = FieldFill.INSERT)
     private Boolean is_del;
 

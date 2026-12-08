@@ -66,24 +66,27 @@ public interface ISDictTypeService extends IService<SDictTypeEntity> {
     void deleteByIdsIn(List<SDictTypeVo> searchCondition);
 
     /**
-     * 插入一条记录（选择字段，策略插入）
-     * @param entity 实体对象
-     * @return
+     * 插入一条记录，同时把 vo 里的键值明细逐行写入子表
+     * @param vo 字典类型与键值明细
+     * @return 主表写入行数
      */
-    InsertResultAo<Integer> insert(SDictTypeEntity entity);
+    InsertResultAo<Integer> insert(SDictTypeVo vo);
 
     /**
-     * 更新一条记录（选择字段，策略更新）
-     * @param entity 实体对象
-     * @return
+     * 更新一条记录，同时把 vo 里的键值明细逐行写入子表
+     * @param vo 字典类型与键值明细，id 必填
+     * @return 主表写入行数
      */
-    UpdateResultAo<Integer> update(SDictTypeEntity entity);
+    UpdateResultAo<Integer> update(SDictTypeVo vo);
 
     /**
-     * 通过code查询
+     * 通过code查询；修改时传自身id，把自身那条排除在查重结果外
      *
+     * @param code 字典类型编码
+     * @param selfId 修改时排除自身的id，新增传null
+     * @return 同编码的字典类型
      */
-    List<SDictTypeVo> selectByCode(String code);
+    List<SDictTypeVo> selectByCode(String code, Long selfId);
 
     /**
      * 为excel做的check，仅仅是为了尝试是否能够反射调用

@@ -12,6 +12,7 @@ import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * @author zhangxh
@@ -109,4 +110,10 @@ public class SDictTypeVo extends UploadFileResultAo implements Serializable {
      */
     @JsonIgnore
     private String calcSortSql;
+
+    /**
+     * 键值明细：新增、修改抽屉提交时一起带过来，保存时逐行写入 s_dict_data
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private List<SDictDataVo> dictDataList;
 }
