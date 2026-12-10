@@ -103,9 +103,9 @@ public interface BApMapper extends BaseMapper<BApEntity> {
                                                 GROUP BY t1.ap_id) tab3 ON tab1.id = tab3.ap_id
             LEFT JOIN m_staff tab4 ON tab4.id = tab1.c_id
             LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id
-            LEFT JOIN s_dict_data tab6 ON tab6.code = 'b_ap_status' AND tab6.dict_value = tab1.status
-            LEFT JOIN s_dict_data tab7 ON tab7.code = 'b_ap_type' AND tab7.dict_value = tab1.type
-            LEFT JOIN s_dict_data tab8 ON tab8.code = 'b_ap_pay_status' AND tab8.dict_value = tab1.pay_status
+            LEFT JOIN s_dict_data tab6 ON tab6.dict_type_code = 'b_ap_status' AND tab6.dict_value = tab1.status
+            LEFT JOIN s_dict_data tab7 ON tab7.dict_type_code = 'b_ap_type' AND tab7.dict_value = tab1.type
+            LEFT JOIN s_dict_data tab8 ON tab8.dict_type_code = 'b_ap_pay_status' AND tab8.dict_value = tab1.pay_status
             LEFT JOIN b_ap_attach tabb1 on tab1.id = tabb1.ap_id
             LEFT JOIN b_ap_total tabb2 on tab1.id = tabb2.ap_id
             WHERE TRUE
@@ -120,7 +120,7 @@ public interface BApMapper extends BaseMapper<BApEntity> {
             select dict_value as dict_id ,label as dict_label 
             from s_dict_data 
             -- code = 'b_ap_type': 应付账款类型字典编码
-            where code = 'b_ap_type' 
+            where dict_type_code = 'b_ap_type' 
             -- is_del = false: 未删除的记录（0-未删除，1-已删除）
             and is_del = false
             """)
@@ -206,11 +206,11 @@ public interface BApMapper extends BaseMapper<BApEntity> {
          -- 关联员工表，获取修改人信息
          LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id
          -- 关联状态字典，获取状态名称：0-待审批 1-审批中 2-执行中 3-驳回 4-作废审批中 5-已作废 6-已完成
-         LEFT JOIN s_dict_data tab6 ON tab6.code = 'b_ap_status' AND tab6.dict_value = tab1.status
+         LEFT JOIN s_dict_data tab6 ON tab6.dict_type_code = 'b_ap_status' AND tab6.dict_value = tab1.status
          -- 关联类型字典，获取类型名称：1-应付、2-预付、3-其他支出
-         LEFT JOIN s_dict_data tab7 ON tab7.code = 'b_ap_type' AND tab7.dict_value = tab1.type
+         LEFT JOIN s_dict_data tab7 ON tab7.dict_type_code = 'b_ap_type' AND tab7.dict_value = tab1.type
          -- 关联付款状态字典，获取付款状态名称：0-未付款、1-部分付款、2-已付款、-1-中止付款
-         LEFT JOIN s_dict_data tab8 ON tab8.code = 'b_ap_pay_status' AND tab8.dict_value = tab1.pay_status
+         LEFT JOIN s_dict_data tab8 ON tab8.dict_type_code = 'b_ap_pay_status' AND tab8.dict_value = tab1.pay_status
          -- 关联附件表，获取附件文件
          LEFT JOIN b_ap_attach tabb1 on tab1.id = tabb1.ap_id
          -- 关联汇总表，获取各种付款金额统计
@@ -289,9 +289,9 @@ public interface BApMapper extends BaseMapper<BApEntity> {
             LEFT JOIN m_staff tab4 ON tab4.id = tab1.c_id
             LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id
             LEFT JOIN b_ap_total tabb2 on tab1.id = tabb2.ap_id
-            LEFT JOIN s_dict_data tab6 ON tab6.code = 'b_ap_status' AND tab6.dict_value = tab1.status
-            LEFT JOIN s_dict_data tab7 ON tab7.code = 'b_ap_type' AND tab7.dict_value = tab1.type
-            LEFT JOIN s_dict_data tab8 ON tab8.code = 'b_ap_pay_status' AND tab8.dict_value = tab1.pay_status,
+            LEFT JOIN s_dict_data tab6 ON tab6.dict_type_code = 'b_ap_status' AND tab6.dict_value = tab1.status
+            LEFT JOIN s_dict_data tab7 ON tab7.dict_type_code = 'b_ap_type' AND tab7.dict_value = tab1.type
+            LEFT JOIN s_dict_data tab8 ON tab8.dict_type_code = 'b_ap_pay_status' AND tab8.dict_value = tab1.pay_status,
             (select @row_num:=0) tb9
             WHERE TRUE
             AND tab1.is_del = false

@@ -26,7 +26,7 @@ public interface BArReFundMapper extends BaseMapper<BArReFundEntity> {
     /**
      * 业务类型查询
      */
-    @Select(" select dict_value as dict_id ,label as dict_label from s_dict_data where code = 'b_ar_refund_type' and is_del = false ")
+    @Select(" select dict_value as dict_id ,label as dict_label from s_dict_data where dict_type_code = 'b_ar_refund_type' and is_del = false ")
     List<BArReFundVo> getType();
 
     /**
@@ -67,9 +67,9 @@ public interface BArReFundMapper extends BaseMapper<BArReFundEntity> {
             	LEFT JOIN b_ar_refund_detail tab3 ON tab1.id = tab3.ar_refund_id                                                                
             	LEFT JOIN m_staff tab4 ON tab4.id = tab1.c_id                                                                                    
               LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id  
-            	LEFT JOIN s_dict_data tab6 ON tab6.code = 'b_ar_refund_status' AND tab6.dict_value = tab1.status           
-            	LEFT JOIN s_dict_data tab7 ON tab7.code = 'b_ar_refund_type' AND tab7.dict_value = tab1.type               
-            	LEFT JOIN s_dict_data tab8 ON tab8.code = 'b_ar_refund_pay_status' AND tab8.dict_value = tab1.refund_status
+            	LEFT JOIN s_dict_data tab6 ON tab6.dict_type_code = 'b_ar_refund_status' AND tab6.dict_value = tab1.status           
+            	LEFT JOIN s_dict_data tab7 ON tab7.dict_type_code = 'b_ar_refund_type' AND tab7.dict_value = tab1.type               
+            	LEFT JOIN s_dict_data tab8 ON tab8.dict_type_code = 'b_ar_refund_pay_status' AND tab8.dict_value = tab1.refund_status
             	LEFT JOIN m_bank_accounts tab9 ON tab3.bank_accounts_id = tab9.id
             	LEFT JOIN m_bank_accounts_type tab10 ON tab9.id = tab10.bank_id  
             	WHERE TRUE
@@ -129,9 +129,9 @@ public interface BArReFundMapper extends BaseMapper<BArReFundEntity> {
             	LEFT JOIN b_ar_refund_detail tab3 ON tab1.id = tab3.ar_refund_id                                                                
             	LEFT JOIN m_staff tab4 ON tab4.id = tab1.c_id                                                                                    
               LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id  
-            	LEFT JOIN s_dict_data tab6 ON tab6.code = 'b_ar_refund_status' AND tab6.dict_value = tab1.status           
-            	LEFT JOIN s_dict_data tab7 ON tab7.code = 'b_ar_refund_type' AND tab7.dict_value = tab1.type               
-            	LEFT JOIN s_dict_data tab8 ON tab8.code = 'b_ar_refund_pay_status' AND tab8.dict_value = tab1.refund_status
+            	LEFT JOIN s_dict_data tab6 ON tab6.dict_type_code = 'b_ar_refund_status' AND tab6.dict_value = tab1.status           
+            	LEFT JOIN s_dict_data tab7 ON tab7.dict_type_code = 'b_ar_refund_type' AND tab7.dict_value = tab1.type               
+            	LEFT JOIN s_dict_data tab8 ON tab8.dict_type_code = 'b_ar_refund_pay_status' AND tab8.dict_value = tab1.refund_status
             	LEFT JOIN m_bank_accounts tab9 ON tab3.bank_accounts_id = tab9.id
             	LEFT JOIN m_bank_accounts_type tab10 ON tab9.id = tab10.bank_id  
                 LEFT JOIN b_ar_refund_attach tabb1 on tab1.id = tabb1.ar_refund_id
@@ -185,9 +185,9 @@ public interface BArReFundMapper extends BaseMapper<BArReFundEntity> {
             	LEFT JOIN b_ar_refund_detail tab3 ON tab1.id = tab3.ar_refund_id                                                                                                                                
             	LEFT JOIN m_staff tab4 ON tab4.id = tab1.c_id                                                                                                                                                    
               LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id                                                                                                                                                    
-            	LEFT JOIN s_dict_data tab6 ON tab6.code = 'b_ar_refund_status' AND tab6.dict_value = tab1.status                                                                           
-            	LEFT JOIN s_dict_data tab7 ON tab7.code = 'b_ar_refund_type' AND tab7.dict_value = tab1.type                                                                               
-            	LEFT JOIN s_dict_data tab8 ON tab8.code = 'b_ar_refund_pay_status' AND tab8.dict_value = tab1.refund_status,                                                                 
+            	LEFT JOIN s_dict_data tab6 ON tab6.dict_type_code = 'b_ar_refund_status' AND tab6.dict_value = tab1.status                                                                           
+            	LEFT JOIN s_dict_data tab7 ON tab7.dict_type_code = 'b_ar_refund_type' AND tab7.dict_value = tab1.type                                                                               
+            	LEFT JOIN s_dict_data tab8 ON tab8.dict_type_code = 'b_ar_refund_pay_status' AND tab8.dict_value = tab1.refund_status,                                                                 
             	LEFT JOIN m_bank_accounts tab9 ON tab3.bank_accounts_id = tab9.id
             	LEFT JOIN m_bank_accounts_type tab10 ON tab9.id = tab10.bank_id,                                                               
             	(select @row_num:=0) tb11                                                                                                                                                                         

@@ -31,7 +31,7 @@ public interface BApReFundMapper extends BaseMapper<BApReFundEntity> {
             select dict_value as dict_id ,label as dict_label 
             from s_dict_data 
             -- code = 'b_ap_refund_type': 应付退款类型字典编码
-            where code = 'b_ap_refund_type' 
+            where dict_type_code = 'b_ap_refund_type' 
             -- is_del = false: 未删除的记录（0-未删除，1-已删除）
             and is_del = false
             """)
@@ -101,11 +101,11 @@ public interface BApReFundMapper extends BaseMapper<BApReFundEntity> {
               -- 关联员工表：获取修改人姓名
               LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id  
             	-- 关联字典表：获取应付退款状态显示名称
-            	LEFT JOIN s_dict_data tab6 ON tab6.code = 'b_ap_refund_status' AND tab6.dict_value = tab1.status           
+            	LEFT JOIN s_dict_data tab6 ON tab6.dict_type_code = 'b_ap_refund_status' AND tab6.dict_value = tab1.status           
             	-- 关联字典表：获取应付退款类型显示名称
-            	LEFT JOIN s_dict_data tab7 ON tab7.code = 'b_ap_refund_type' AND tab7.dict_value = tab1.type               
+            	LEFT JOIN s_dict_data tab7 ON tab7.dict_type_code = 'b_ap_refund_type' AND tab7.dict_value = tab1.type               
             	-- 关联字典表：获取应付退款支付状态显示名称
-            	LEFT JOIN s_dict_data tab8 ON tab8.code = 'b_ap_refund_pay_status' AND tab8.dict_value = tab1.refund_status
+            	LEFT JOIN s_dict_data tab8 ON tab8.dict_type_code = 'b_ap_refund_pay_status' AND tab8.dict_value = tab1.refund_status
             	-- 关联银行账户表：获取银行账户详细信息
             	LEFT JOIN m_bank_accounts tab9 ON tab3.bank_accounts_id = tab9.id
             	-- 关联银行账户类型表：获取账户用途类型
@@ -198,11 +198,11 @@ public interface BApReFundMapper extends BaseMapper<BApReFundEntity> {
               -- 关联员工表：获取修改人姓名
               LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id  
             	-- 关联字典表：获取应付退款状态显示名称
-            	LEFT JOIN s_dict_data tab6 ON tab6.code = 'b_ap_refund_status' AND tab6.dict_value = tab1.status           
+            	LEFT JOIN s_dict_data tab6 ON tab6.dict_type_code = 'b_ap_refund_status' AND tab6.dict_value = tab1.status           
             	-- 关联字典表：获取应付退款类型显示名称
-            	LEFT JOIN s_dict_data tab7 ON tab7.code = 'b_ap_refund_type' AND tab7.dict_value = tab1.type               
+            	LEFT JOIN s_dict_data tab7 ON tab7.dict_type_code = 'b_ap_refund_type' AND tab7.dict_value = tab1.type               
             	-- 关联字典表：获取应付退款支付状态显示名称
-            	LEFT JOIN s_dict_data tab8 ON tab8.code = 'b_ap_refund_pay_status' AND tab8.dict_value = tab1.refund_status
+            	LEFT JOIN s_dict_data tab8 ON tab8.dict_type_code = 'b_ap_refund_pay_status' AND tab8.dict_value = tab1.refund_status
             	-- 关联银行账户表：获取银行账户详细信息
             	LEFT JOIN m_bank_accounts tab9 ON tab3.bank_accounts_id = tab9.id
             	-- 关联银行账户类型表：获取账户用途类型
@@ -289,11 +289,11 @@ public interface BApReFundMapper extends BaseMapper<BApReFundEntity> {
               -- 关联员工表：获取修改人姓名
               LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id                                                                                                                                                    
             	-- 关联字典表：获取应付退款状态显示名称
-            	LEFT JOIN s_dict_data tab6 ON tab6.code = 'b_ap_refund_status' AND tab6.dict_value = tab1.status                                                                           
+            	LEFT JOIN s_dict_data tab6 ON tab6.dict_type_code = 'b_ap_refund_status' AND tab6.dict_value = tab1.status                                                                           
             	-- 关联字典表：获取应付退款类型显示名称
-            	LEFT JOIN s_dict_data tab7 ON tab7.code = 'b_ap_refund_type' AND tab7.dict_value = tab1.type                                                                               
+            	LEFT JOIN s_dict_data tab7 ON tab7.dict_type_code = 'b_ap_refund_type' AND tab7.dict_value = tab1.type                                                                               
             	-- 关联字典表：获取应付退款支付状态显示名称
-            	LEFT JOIN s_dict_data tab8 ON tab8.code = 'b_ap_refund_pay_status' AND tab8.dict_value = tab1.refund_status,                                                                 
+            	LEFT JOIN s_dict_data tab8 ON tab8.dict_type_code = 'b_ap_refund_pay_status' AND tab8.dict_value = tab1.refund_status,                                                                 
             	-- 关联银行账户表：获取银行账户详细信息
             	LEFT JOIN m_bank_accounts tab9 ON tab3.bank_accounts_id = tab9.id,
             	-- 关联银行账户类型表：获取账户用途类型

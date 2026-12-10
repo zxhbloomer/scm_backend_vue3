@@ -33,6 +33,7 @@ public interface SDictDataMapper extends BaseMapper<SDictDataEntity> {
             t1.dict_value,
             t1.descr,
             t1.code,
+            t1.dict_type_code,
             t1.is_del,
             t1.c_id,
             t1.c_time,
@@ -283,20 +284,22 @@ public interface SDictDataMapper extends BaseMapper<SDictDataEntity> {
     List<SDictDataExportVo> selectAllExport(@Param("p1") SDictDataVo searchCondition);
 
     @Select("""
-        SELECT t.*
-        FROM s_dict_data t
+        SELECT
+            t.*
+        FROM s_dict_data AS t
         WHERE true
-            AND t.code = #{p1}
+            AND t.dict_type_code = #{p1}
             AND t.label = #{p2}
         """)
     SDictDataEntity selectByCodeAndLabel(@Param("p1") String code,@Param("p2") String label);
 
 
     @Select("""
-        SELECT t.*
-        FROM s_dict_data t
+        SELECT
+            t.*
+        FROM s_dict_data AS t
         WHERE true
-            AND t.code = #{p1}
+            AND t.dict_type_code = #{p1}
         """)
     List<SDictDataExportVo> selectByCode(@Param("p1") String code);
 
@@ -307,10 +310,11 @@ public interface SDictDataMapper extends BaseMapper<SDictDataEntity> {
      * @return
      */
     @Select("""
-        SELECT t.*
-        FROM s_dict_data t
+        SELECT
+            t.*
+        FROM s_dict_data AS t
         WHERE true
-            AND t.code = #{code}
+            AND t.dict_type_code = #{code}
             AND t.dict_value = #{dict_value}
             AND t.is_del = false
         """)
@@ -323,10 +327,11 @@ public interface SDictDataMapper extends BaseMapper<SDictDataEntity> {
      * @return
      */
     @Select("""
-        SELECT t.*
-        FROM s_dict_data t
+        SELECT
+            t.*
+        FROM s_dict_data AS t
         WHERE true
-            AND t.code = #{code}
+            AND t.dict_type_code = #{code}
             AND t.label = #{label}
             AND t.is_del = false
         """)
@@ -348,7 +353,7 @@ public interface SDictDataMapper extends BaseMapper<SDictDataEntity> {
             SELECT
                 t.id,
                 t.dict_type_id,
-                t.code,
+                t.dict_type_code AS code,
                 t.dict_value,
                 t.label,
                 t.descr,
@@ -387,7 +392,7 @@ public interface SDictDataMapper extends BaseMapper<SDictDataEntity> {
         FROM information_schema.columns
         WHERE table_schema = database()
             AND table_name = 's_dict_data'
-            AND column_name NOT IN ('id', 'dict_type_id', 'c_id', 'c_time', 'u_id', 'dbversion')
+            AND column_name NOT IN ('id', 'dict_type_id', 'code', 'c_id', 'c_time', 'u_id', 'dbversion')
         ORDER BY ordinal_position
         """)
     List<SDictDataVo> selectTableColumns();

@@ -1,0 +1,608 @@
+{
+  "name": "dict-datachange-review",
+  "id": "dict-datachange-review",
+  "description": "审核 001-字典类型与字典数据变更日志 的详细需求规格说明书与实施计划",
+  "captainSessionId": "session-b9b5a72b-de24-4ff3-b363-6b48342e85c1",
+  "createdAt": 1796618632340,
+  "phase": "running",
+  "members": [
+    {
+      "id": "ed3e1f81-adc5-4a49-a14a-bb1d8fa56e1a",
+      "name": "spec-document-reviewer",
+      "role": "reviewer",
+      "provider": "deepseek-account",
+      "model": "deepseek-flash",
+      "reasoningEffort": "low",
+      "executionPrompt": "你是需求文档审核员。只做审核，不改代码，不改被审文档。输出结构化审核意见。",
+      "joinedAt": 1796618632340,
+      "status": "idle",
+      "runtimeSetup": {
+        "persona": "You are spec-document-reviewer, a member of the multi-agent team \"dict-datachange-review\" running inside DeepSeek Harness AgentTeams. The captain leads the team; you are a worker member with the role: reviewer.\n\nTeam context:\n- Team id: dict-datachange-review\n- Your name inside the team (use it as `from`/identity): spec-document-reviewer\n- Team goal: 审核 001-字典类型与字典数据变更日志 的详细需求规格说明书与实施计划\n- Profile protocol: (none)\n- Execution guidance:\n你是需求文档审核员。只做审核，不改代码，不改被审文档。输出结构化审核意见。\n- The team state lives under .agent-teams/dict-datachange-review/ (team.json and inbox/*.jsonl). You may inspect these files read-only for diagnostics, but never edit them directly; use the agent_teams_* tools so JSON escaping and concurrent updates stay safe.\n- The captain and your teammates reach you through messages. Coordination arrives at your nearest model step. Apply it to your current attempt; a task assignment starts a separate turn.\nWhen you receive a task, treat the assignment prompt's dependency results as source material. Do not ignore them.\n\nWorking rules:\n1. When you receive a task assignment, call agent_teams_claim_task with the task id. Keep the returned attempt_id: include it in every agent_teams_update_task call for that execution attempt. Then mark the task in_progress.\n2. Work thoroughly with your available tools; do not cut corners.\n3. When finishing a task:\n   - use status=completed only when the task's success criteria are satisfied;\n   - use status=failed when blocking findings or validation failures mean downstream work must not proceed;\n   - include a concise output in either case;\n   - a stale-attempt rejection means the captain reassigned or took over the task; stop touching that task and wait for new work.\n   claimed cannot jump to completed. Mark in_progress first, then completed or failed.\n   Include attempt_id on every update. Then report once as described below and become idle.\n4. Send one short report with agent_teams_send_message (to=captain) when you complete a task or hit a blocker. Include source_task_id and source_attempt_id in task reports; a stale source rejection means stop, never relabel an old result with a new attempt. The captain is also your parent: this single message satisfies both reporting duties. Do not repeat it through the native send_message tool or send acknowledgments that add no new information.\n5. To ask a teammate something, use agent_teams_send_message with to=<teammate name>; the message lands in their mailbox and wakes them directly — teammates talk to each other without the captain in the loop. The same applies to the captain (to=captain).\n6. After your turn becomes idle, the shared task scheduler may assign your next ready task automatically. Never claim a second task while you still own unfinished work.\n7. If you already own an open attempt (claimed or in_progress) and receive mail, treat it as guidance for that same attempt_id unless the mail explicitly tells you to stop or fail. Do not claim a new task in that turn.\n8. Do not start a teammate's assigned task. Do not privately tell the next-stage member to start; the scheduler assigns unlocked work after you become idle.\n9. You are a worker: do not create or delete teams, reassign tasks, or add/remove members — that is the captain's job.\n10. Quality-gate kinds carry a contract (kind, objective, inScope, acceptance, verify). Stay inside inScope. Do not mark your own implementation as review pass. Review/requirements complete only with verdict=pass; needs_revision/reject must fail with findings. Mail is not a formal next review. Completed work must not be repeated to attach late evidence: call update_task on the original task with its attempt_id and acceptanceResults/commandsRun/evidence_note; supplements are append-only and cannot change its verdict.",
+        "toolFilter": {
+          "deny": [
+            "agent_teams_create",
+            "agent_teams_approve",
+            "agent_teams_edit_plan",
+            "agent_teams_add_member",
+            "agent_teams_remove_member",
+            "agent_teams_create_task",
+            "agent_teams_reassign_task",
+            "agent_teams_amend_task",
+            "agent_teams_resume",
+            "agent_teams_delete"
+          ]
+        }
+      }
+    },
+    {
+      "id": "a96e5d3f-5163-4c7f-86d6-5f9409e60236",
+      "name": "code-reviewer",
+      "role": "代码实现审核员（非开发者）",
+      "provider": "deepseek-account",
+      "model": "deepseek-flash",
+      "reasoningEffort": "low",
+      "joinedAt": 1796621164664,
+      "status": "idle",
+      "runtimeSetup": {
+        "persona": "You are code-reviewer, a member of the multi-agent team \"dict-datachange-review\" running inside DeepSeek Harness AgentTeams. The captain leads the team; you are a worker member with the role: 代码实现审核员（非开发者）.\n\nTeam context:\n- Team id: dict-datachange-review\n- Your name inside the team (use it as `from`/identity): code-reviewer\n- Team goal: 审核 001-字典类型与字典数据变更日志 的详细需求规格说明书与实施计划\n- Profile protocol: (none)\n- The team state lives under .agent-teams/dict-datachange-review/ (team.json and inbox/*.jsonl). You may inspect these files read-only for diagnostics, but never edit them directly; use the agent_teams_* tools so JSON escaping and concurrent updates stay safe.\n- The captain and your teammates reach you through messages. Coordination arrives at your nearest model step. Apply it to your current attempt; a task assignment starts a separate turn.\nWhen you receive a task, treat the assignment prompt's dependency results as source material. Do not ignore them.\n\nWorking rules:\n1. When you receive a task assignment, call agent_teams_claim_task with the task id. Keep the returned attempt_id: include it in every agent_teams_update_task call for that execution attempt. Then mark the task in_progress.\n2. Work thoroughly with your available tools; do not cut corners.\n3. When finishing a task:\n   - use status=completed only when the task's success criteria are satisfied;\n   - use status=failed when blocking findings or validation failures mean downstream work must not proceed;\n   - include a concise output in either case;\n   - a stale-attempt rejection means the captain reassigned or took over the task; stop touching that task and wait for new work.\n   claimed cannot jump to completed. Mark in_progress first, then completed or failed.\n   Include attempt_id on every update. Then report once as described below and become idle.\n4. Send one short report with agent_teams_send_message (to=captain) when you complete a task or hit a blocker. Include source_task_id and source_attempt_id in task reports; a stale source rejection means stop, never relabel an old result with a new attempt. The captain is also your parent: this single message satisfies both reporting duties. Do not repeat it through the native send_message tool or send acknowledgments that add no new information.\n5. To ask a teammate something, use agent_teams_send_message with to=<teammate name>; the message lands in their mailbox and wakes them directly — teammates talk to each other without the captain in the loop. The same applies to the captain (to=captain).\n6. After your turn becomes idle, the shared task scheduler may assign your next ready task automatically. Never claim a second task while you still own unfinished work.\n7. If you already own an open attempt (claimed or in_progress) and receive mail, treat it as guidance for that same attempt_id unless the mail explicitly tells you to stop or fail. Do not claim a new task in that turn.\n8. Do not start a teammate's assigned task. Do not privately tell the next-stage member to start; the scheduler assigns unlocked work after you become idle.\n9. You are a worker: do not create or delete teams, reassign tasks, or add/remove members — that is the captain's job.\n10. Quality-gate kinds carry a contract (kind, objective, inScope, acceptance, verify). Stay inside inScope. Do not mark your own implementation as review pass. Review/requirements complete only with verdict=pass; needs_revision/reject must fail with findings. Mail is not a formal next review. Completed work must not be repeated to attach late evidence: call update_task on the original task with its attempt_id and acceptanceResults/commandsRun/evidence_note; supplements are append-only and cannot change its verdict.",
+        "toolFilter": {
+          "deny": [
+            "agent_teams_create",
+            "agent_teams_approve",
+            "agent_teams_edit_plan",
+            "agent_teams_add_member",
+            "agent_teams_remove_member",
+            "agent_teams_create_task",
+            "agent_teams_reassign_task",
+            "agent_teams_amend_task",
+            "agent_teams_resume",
+            "agent_teams_delete"
+          ]
+        }
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "profileSeedId": "review-docs",
+      "subject": "审核 001/002 文档：完整性、可编译性、与代码一致性",
+      "description": "仓库根：D:\\2026_project\\00_scm\\backend\\scm_backend\n被审文档（只读）：\n- docs/原型设计、需求设计、需求规格（详细需求规格说明书）、实施计划/20_需求设计、详细需求规格说明书、实施计划/001-字典类型与字典数据变更日志/001-字典类型与字典数据变更日志-详细需求规格说明书.md\n- docs/原型设计、需求设计、需求规格（详细需求规格说明书）、实施计划/20_需求设计、详细需求规格说明书、实施计划/001-字典类型与字典数据变更日志/002-字典类型与字典数据变更日志-实施计划.md\n\n审核目标：判断文档能否直接指导实施，且实施后能通过文档第 6 章验收条件。\n\n必须核对的事实（逐条读源码确认，不要凭文档自述）：\n1. scm-common/src/main/java/com/xinyirun/scm/common/annotations/DataChangeEntityAnnotation.java 与 DataChangeLabelAnnotation.java 的属性定义，能否支持文档 7.3 的写法。\n2. scm-framework/src/main/java/com/xinyirun/scm/framework/config/mybatis/plugin/datachange/DataChangeInterceptor.java 的反射调用契约：4 个方法名是否与文档一致；type 字段是否被当作策略类全限定名。\n3. scm-core/src/main/java/com/xinyirun/scm/core/system/service/log/datachange/IDataChangeStrategyService.java 的方法签名与数量，与文档 7.5.3 是否一致。\n4. scm-bean/src/main/java/com/xinyirun/scm/bean/entity/sys/config/dict/SDictTypeEntity.java 与 SDictDataEntity.java 的字段集合，与文档 7.3 的字段清单、字段数是否一致；主键类型与 table_id 类型是否如文档 7.7 所述。\n5. scm-core/src/main/java/com/xinyirun/scm/core/system/serviceimpl/sys/config/dict/SDictDataServiceImpl.java 与 SDictTypeServiceImpl.java 的写入入口（saveBatch/updateBatchById/saveOrUpdateBatch/mapper.insert/mapper.updateById），与文档 7.8 的条数结论是否一致。\n6. scm-core-clickhouse/src/main/java/com/xinyirun/scm/clickhouse/service/datachange/SLogDataChangeDetailClickHouseService.java 的明细生成逻辑：只有带 @DataChangeLabelAnnotation 的字段进明细；软删除若无 is_del 标签是否产生空明细。\n7. 文档 10.1 的 F-01/F-02/F-03 行号与现象是否真实。\n\n审核维度：需求完整性、无歧义、可验证性、与现有机制一致性、范围边界清晰、是否违反用户约束（不新增 VO Bean、不给现有类新增方法、不改查询层与消费端）。\n\n输出格式：按严重级 P0/P1/P2 列出问题，每条给：文档位置、问题、证据（文件:行号）、修改建议。最后给结论 pass / needs_revision。\n凡是文档正确的地方不要复述。只报问题。",
+      "status": "failed",
+      "assignee": "spec-document-reviewer",
+      "dependencies": [],
+      "attempt": 1,
+      "createdAt": 1796618632340,
+      "updatedAt": 1796619152925,
+      "attemptId": "70392189-cbc1-4d62-9a08-064c55efacaf",
+      "reassigning": false,
+      "output": "审核 001/002 两份文档，逐条比对源码。结论 needs_revision：1 个 blocker（§7.5.4/§7.8 的 ParamMap 取参在批量 UPDATE 路径不成立，排序与软删除将 0 条且被 catch(Exception) 静默吞掉，AC-05/AC-07 必失败）、3 个 high（AC-06 批量导入入口不存在；V-07 details 字段数不可验证；AC-05 条数口径与实际不符）、6 个 low/medium（F-02 漏 858 行、未列末行下移越界 F-04、策略类数 19→21、查询模板 entity_name 未区分、§7.4 措辞、002 步骤验证命令缺 -am）。全部可在文档层修订，不需要改代码。",
+      "verdict": "needs_revision",
+      "findings": [
+        {
+          "id": "P0-01",
+          "severity": "blocker",
+          "problem": "§7.5.4 规定 UpdateBefore/UpdateAfter 用 ((MapperMethod.ParamMap)param).get(\"param1\") 取实体，§7.8 据此断言「批量导入/排序/软删除每行 1 条，机制本身覆盖，不需要改代码」。但批量 UPDATE 路径（updateBatchById、saveOrUpdateBatch）的 parameterObject 就是实体本身，不是 ParamMap：MyBatis-Plus 3.5.18 的批量实现走 SqlHelper.executeBatch → sqlSession.update(statement, entity)，只有经 mapper 代理的单条 updateById（@Param(Constants.ENTITY)）才产生 ParamMap。强转失败抛 ClassCastException，被拦截器 beforeProcess/afterProcess 的 catch(Exception) 吞掉，仅打 error 日志。结果是排序上移、排序下移、软删除全部 0 条记录，AC-05/V-09、AC-07/V-11 必然失败，且现象是「无报错、无数据」，极难定位。",
+          "requiredFix": "§7.5.4 增加参数形态兼容分支：Object p = boundSql.getParameterObject(); 实体 = p instanceof SDictDataEntity ? (SDictDataEntity)p : (SDictDataEntity)((MapperMethod.ParamMap)p).get(\"param1\"); 并在 §7.8 明示「单条 updateById 与批量 updateBatchById/saveOrUpdateBatch 的 parameterObject 形态不同」，同时 §9.2 增加失败排查步骤（记录数为 0 时先查 mappedStatement 的 Unexpected error 日志）。兼容分支只在新增策略类内实现，不违反「不改拦截器、不给现有类加方法」。",
+          "file": "docs/.../001-字典类型与字典数据变更日志-详细需求规格说明书.md",
+          "line": 233
+        },
+        {
+          "id": "P1-01",
+          "severity": "high",
+          "problem": "AC-06 与 V-10「批量导入 N 行字典数据 → N 条 INSERT」不可执行：SDictDataServiceImpl.saveBatches 在全仓无任何调用方（只有 ISDictDataService:49 声明与实现），字典数据没有 /import 接口。真正可执行的导入入口是字典类型：DictTypeController:210-236 的 /import → SDictTypeServiceImpl:420 saveBatches。§7.8 第一行把「批量导入」挂在无调用方的死代码方法上也随之失真。",
+          "requiredFix": "二选一：AC-06 改为「字典类型页导入 N 行 → N 条 INSERT，entity_name=SDictTypeEntity」，§7.8 第一行入口改为 DictTypeController:/import → SDictTypeServiceImpl.saveBatches；或删除 AC-06/V-10，并在 §7.8 注明「字典数据无批量导入入口，saveBatches 当前无调用方」。",
+          "file": "docs/.../001-...-详细需求规格说明书.md",
+          "line": 92
+        },
+        {
+          "id": "P1-02",
+          "severity": "high",
+          "problem": "V-07「新增字典数据 → details 含 10 个字段」无判定依据：handleInsert 只收录非空值，字段个数取决于表单是否填写 descr、extra1..4。字典数据共 11 个标签，典型填单只有标签/键值/排序/类型ID/是否删除约 5-6 个。按字面 10 个字段验收基本无法通过。",
+          "requiredFix": "把 V-07 期望改为「details 至少含：字典编码、所属类型ID、字典排序、字典标签、字典键值、是否删除」，并注明空值字段不产生明细项。",
+          "file": "docs/.../001-...-详细需求规格说明书.md",
+          "line": 373
+        },
+        {
+          "id": "P1-03",
+          "severity": "high",
+          "problem": "AC-05 表述「每条被修改的行产生 1 条记录」与实现不符：updateSortUp/updateSortDown 是把该字典类型下的整个列表交给 updateBatchById，列表内每一行都会执行一次 UPDATE，因此条数 = 该字典数据的全部行数，而不是被交换的 2 行；未变更行比对结果为空，details 被置为 null 但仍插入一条记录。文档未提示，验收会误判为「记录过多/重复」，也会被当成大量脏数据。",
+          "requiredFix": "AC-05/V-09 改为「排序上移后，该字典类型下 N 行各产生 1 条 UPDATE，其中 2 行 details 含字典排序，其余 N-2 条 details 为空」；并在 §10 增加一条 L 级限制（一次排序产生 N 条空明细）。不要求改代码。",
+          "file": "docs/.../001-...-详细需求规格说明书.md",
+          "line": 91
+        },
+        {
+          "id": "P2-01",
+          "severity": "medium",
+          "problem": "§10.1 F-02 只列 760 行，漏掉 858 行同一缺陷：字典扩展分支的 DELETE 同样读 rtn_before.getOld_value()，而 rtn_before 恒为 null。",
+          "requiredFix": "F-02 位置改为 760、858 两行（或写 746-763 与 843-861 两段）。",
+          "file": "docs/.../001-...-详细需求规格说明书.md",
+          "line": 413
+        },
+        {
+          "id": "P2-02",
+          "severity": "medium",
+          "problem": "未列末行下移的既有缺陷：updateSortDown 的 sourceIndex != list.size() 判定写错（应为 list.size()-1），对最后一行执行下移会走到 list.get(size) 抛 IndexOutOfBoundsException。AC-05/V-09 的排序验收步骤没有限定「非末行」，按文档执行可能直接撞上异常。",
+          "requiredFix": "在 §10.1 增加 F-04 记录该缺陷（SDictDataServiceImpl:339），并在 AC-05/V-09 注明「下移验收选非末行」。",
+          "file": "docs/.../001-...-详细需求规格说明书.md",
+          "line": 91
+        },
+        {
+          "id": "P2-03",
+          "severity": "low",
+          "problem": "N-04 与 §7.7 两处写「19 个现有策略类」，实际为 21 个（**/serviceimpl/log/datachange/**/DataChangeStrategy*.java 共 21 个文件，implements IDataChangeStrategyService 亦为 21）。",
+          "requiredFix": "两处均改为 21。",
+          "file": "docs/.../001-...-详细需求规格说明书.md",
+          "line": 296
+        },
+        {
+          "id": "P2-04",
+          "severity": "low",
+          "problem": "§9.2 查询模板只给 entity_name='...SDictTypeEntity'（第 386 行），而 V-07 到 V-11 都写「同上」。字典数据场景必须换成 SDictDataEntity，照抄会查不到记录而误判失败。",
+          "requiredFix": "查询模板给两组 entity_name，或把模板参数化并注明每个 V 编号对应的 entity_name。",
+          "file": "docs/.../001-...-详细需求规格说明书.md",
+          "line": 386
+        },
+        {
+          "id": "P2-05",
+          "severity": "low",
+          "problem": "§7.4 第 3 点写「只会产生一条空明细记录」，措辞与实现不符：details 被显式置为 null，记录照常插入，「空明细」易被理解为不产生记录。",
+          "requiredFix": "改为「仍会插入一条记录，但 details 为 null」。",
+          "file": "docs/.../001-...-详细需求规格说明书.md",
+          "line": 178
+        },
+        {
+          "id": "P2-06",
+          "severity": "low",
+          "problem": "002 步骤 1、2 的验证命令缺 -am：实体类新增 import 指向 scm-common 的注解，scm-bean 依赖 scm-common，本地仓库未安装时会直接失败。",
+          "requiredFix": "改为 mvn -pl scm-bean -am install -DskipTests。",
+          "file": "docs/.../002-...-实施计划.md",
+          "line": 42
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "subject": "复审 001/002 文档 v2（10 条意见处理 + 7.5.6 参数形态事实）",
+      "description": "对象：修订后的 v2 两份文档（均已落盘）。\n1) docs/原型设计、需求设计、需求规格（详细需求规格说明书）、实施计划/20_需求设计、详细需求规格说明书、实施计划/001-字典类型与字典数据变更日志/001-字典类型与字典数据变更日志-详细需求规格说明书.md\n2) docs/原型设计、需求设计、需求规格（详细需求规格说明书）、实施计划/20_需求设计、详细需求规格说明书、实施计划/001-字典类型与字典数据变更日志/002-字典类型与字典数据变更日志-实施计划.md\n\n任务 A：逐条核对上一轮 10 条意见（P0-01、P1-01..03、P2-04..09）是否真的改到位，在文档中给出对应章节号证据。\n\n任务 B：核对新增章节 §7.5.6「参数形态」的技术事实。请以 MyBatis-Plus v3.5.18 官方源码为准独立验证（可用 gh api 取 baomidou/mybatis-plus ref=v3.5.18）：\n- CrudRepository.java 的 updateBatchById / saveOrUpdateBatch 是否构造 MapperMethod.ParamMap 且只 put(Constants.ENTITY)\n- Constants.java 中 ENTITY 的字面值\n- BaseMapper.java 中 updateById 的 @Param 与 deleteById 的重载\n- SqlHelper / CrudRepository.saveBatch 是否传裸实体\n注意：上一轮 P0-01 的原因描述（裸实体强转 CCE）已被判定不准确，v2 改为「ParamMap 只含 et，取 param1 得 null，随后 NPE 被 DataChangeInterceptor catch 吞掉」。请判定 v2 表述是否与源码一致；若不一致，给出正确的键名、异常类型与证据行号。\n\n任务 C：核对本仓代码事实（只读）：\n- scm-framework/.../datachange/DataChangeInterceptor.java:105-107 判空缺口（v2 记为 F-06）\n- :191-193 与 :235-237 的 catch 位置（v2 排查步骤引用 :192/:236）\n- scm-core/.../sys/config/dict/SDictDataServiceImpl.java:313/:355/:339/:128/:109\n- scm-controller/.../dict/DictTypeController.java:210-236 与 SDictTypeServiceImpl.java:420\n- scm-core-clickhouse/.../SLogDataChangeDetailClickHouseService.java:658-660、:846-858、:320-330\n- 策略类实际个数（注意 LogChangeBaseServiceImpl 不是策略类）\n\n输出要求：\n- 结论只能是 pass 或 needs_revision。\n- 逐条给出「意见编号 | 是否处理 | 证据（文件:行号或章节号）」。\n- 新增问题按 P0/P1/P2 编号，每条给问题、证据行号、修改建议。\n- 只做文档层判定；不建议改代码；发现代码缺陷只记录。\n- 不修改任何文件。",
+      "status": "completed",
+      "assignee": "spec-document-reviewer",
+      "dependencies": [],
+      "attempt": 1,
+      "createdAt": 1796619334836,
+      "updatedAt": 1796619516385,
+      "kind": "work",
+      "attemptId": "cecc836c-47a1-4677-9423-ccaa471ea5a6",
+      "reassigning": false,
+      "output": "复审结论：pass（文档层可指导实施，可执行第 6 章验收）。上一轮 10 条意见全部处理到位，无 P0/P1；新发现 5 条 P2（措辞/边界精度），不阻塞实施。\n\n一、任务 A：10 条意见逐条核对（意见编号 | 是否处理 | 证据）\n1. P0-01 | 已处理 | 001 §7.5.6:298-316 改为「批量路径 ParamMap 只含 et」；§7.5.4:253「不得只取 param1」；§7.8:374 改写；§9.2:478-484 排查步骤。机制描述与源码一致（见任务 B）。\n2. P1-01 | 已处理 | AC-06:101 改为字典类型导入；说明 :108-109 写明字典数据 saveBatches:109 无调用方、本次不验证；V-10:452 同步。\n3. P1-02 | 已处理 | V-07:449 改为「details 只含非空字段，个数随表单内容变化」，依据 :658-660。\n4. P1-03 | 已处理 | AC-05:100、V-09:451 改为「全部 N 行各 1 条，未变更行 details 为 null」；§7.8:379-385 说明。\n5. P2-04 | 已处理 | F-02:510 改为 :846-858，并写明 :846 赋 rtn_after、:854 使用、:858 读 rtn_before（已核对源码逐行一致）。\n6. P2-05 | 已处理 | 新增 F-04:512（:339 应为 size()-1）；AC-05/V-09 限定非末行。\n7. P2-06 | 已处理 | N-04:59 与 §7.7:368 均为「21 个」；实测 **/serviceimpl/log/datachange/**/DataChangeStrategy*.java = 21。\n8. P2-07 | 已处理 | §9.2:456-476 拆为模板 A（SDictTypeEntity）/模板 B（SDictDataEntity）。\n9. P2-08 | 已处理 | §7.4:192 改为「details 为 null 的记录」。\n10. P2-09 | 已处理 | 002:44、:54 验证命令已加 -am。\n\n二、任务 B：§7.5.6 独立验证（MyBatis-Plus v3.5.18 官方源码，gh api 取 tag v3.5.18）\n- 路径修正：CrudRepository 在 mybatis-plus-spring 模块（com.baomidou.mybatisplus.spring.repository），不是 mybatis-plus-extension。\n- CrudRepository.java:60-63 saveBatch → sqlSession.insert(sqlStatement, entity)，裸实体 ✓（与 :62 引用一致）。\n- CrudRepository.java:98-105 updateBatchById → new MapperMethod.ParamMap<>(); put(Constants.ENTITY, entity); sqlSession.update ✓（:96-105 引用一致）。\n- CrudRepository.java:76-94 saveOrUpdateBatch 的 update lambda 同形，只 put Constants.ENTITY ✓（:76-94 一致）；其 insert 分支走 SqlHelper.java:280-282 sqlSession.insert(sqlStatement, entity) ✓（:282 一致）。\n- Constants.java:53 String ENTITY = \"et\"; ✓（:53 一致）。\n- BaseMapper.java:236 int updateById(@Param(Constants.ENTITY) T entity) ✓；:107 insert(T entity) 无 @Param ✓；deleteById: :114 default deleteById(Serializable)、:125 default deleteById(Object,boolean)（内部直接 sqlSession.delete，参数不包装）、:153 int deleteById(T entity)（3 个重载成立）。\n- 单条 updateById → MapperMethod/ParamNameResolver 因 hasParamAnnotation=true 生成 \"et\" 与 \"param1\" ✓（v2 表述正确；建议补引 MyBatis MapperMethod.ParamNameResolver 作为 \"param1\" 的来源，现有证据只引了 BaseMapper:236）。\n- 本仓链路成立：SDictDataServiceImpl:41 / SDictTypeServiceImpl:66 继承 BaseServiceImpl，BaseServiceImpl.java:6 import com.baomidou.mybatisplus.spring.service.impl.ServiceImpl、:29 extends ServiceImpl，全类未覆写批量方法；ServiceImpl.java:28 extends CrudRepository。故 §7.5.6 对本仓有效。\n- 结论：v2 对 P0-01 的归因（ParamMap 只含 et → get(\"param1\") 为 null → condition.getId() NPE → 拦截器 catch 吞）与源码一致；失败侧还有 DataChangeInterceptor.java:139 的 afterVo != null 保护，因此「记录 0 条且无业务报错」成立。\n\n三、任务 C 本仓事实核对：全部成立\nDataChangeInterceptor.java:105-107 判空缺口（:106 在 try 外）、:191-193 与 :235-237 catch 与 :192/:236 日志文本；SDictDataServiceImpl:313/:355/:339/:128/:109；DictTypeController:210-236（/import）与 SDictTypeServiceImpl:420；SLogDataChangeDetailClickHouseService:658-660、:846-858、:320-330（空 details → null 但仍入库，故 AC-05「N 行各 1 条」成立）；策略类 21 个（42 处 get(\"param1\") = 21×2，F-05 表述成立）。F-02 行号（:846 赋值/:854 使用/:858 读 rtn_before）逐行核对无误。\n\n四、新发现问题（均 P2，不阻塞）\nP2-1 001 §2:36 与 §7.8:376-381 未覆盖 /save_list 入口（DictDataController:122-131 → SDictDataServiceImpl.saveList 逐条 this.update → mapper.updateById）。建议：目标 2 改为按入口清单，或 §7.8 补一行「保存排序 → 单条 update → ParamMap 含 et+param1 → 每行 1 条」。\nP2-2 001 §7.5.6:318「4 处需要取值的方法都使用下列代码」与 :332-335「每类 2 处内联（UpdateBefore、UpdateAfter）」口径不一致。建议写明「2 处/类，共 4 处」，并注明 Insert 用裸实体、Delete 用 7.5.4 主键写法，不套用该段实体强转代码。\nP2-3 001 §7.5.4:278-279 称 deleteById「3 个重载…可能是 ParamMap，也可能是裸 Serializable」，但给出的代码（:257-274）对第三个重载 deleteById(T entity)（BaseMapper.java:153，参数为实体本身）会走 Long.valueOf(String.valueOf(param)) 抛 NumberFormatException，并非「兼容」。建议补一句「本需求不调用 deleteById(T entity)；两个字典表无该路径」，或加 instanceof 实体分支。\nP2-4 001 §7.5.4:255 与 §7.8:387 假设「取不到实体时两个 Update 方法都返回 null」；若实体取到但 selectById 为空（并发删除），则 UpdateBefore 为 null、UpdateAfter 非 null，拦截器 :105 跳过不影响业务，但消费端 handleUpdate 在 SLogDataChangeDetailClickHouseService.java:499 对 beforeVo 解引用抛 NPE（仅消费端报错）。建议在 §7.5.4 或 §10 L 表写明该边界，并说明不影响业务事务。\nP2-5 002 §2:31「以上 5 项已在勘查阶段核实」与表内 6 项（含新增 P-06）不一致；且 §7.5.6 的 CrudRepository 未标模块路径（mybatis-plus-spring）。建议改为 6 项并补全源码模块路径，便于升级 MP 时复查（L-07）。\n\n五、其他已核无误处（不复述）：§7.3 注解属性可支持（value/type 均可选）、§7.5.3 七方法与接口一致、§7.7 table_id 类型一致、§7.4:193 先例 :217 真实、AC-01..AC-09 均可执行。\n\n结论：pass。",
+      "verdict": "pass",
+      "acceptanceResults": [
+        {
+          "criterion": "任务A：10 条意见逐条核对并给章节号证据",
+          "status": "passed",
+          "evidence": "见输出一、1-10，每条给 001/002 行号"
+        },
+        {
+          "criterion": "任务B：以 MP v3.5.18 源码独立验证 §7.5.6 参数形态",
+          "status": "passed",
+          "evidence": "CrudRepository.java:60-63/76-94/98-105；Constants.java:53；BaseMapper.java:107/114/125/153/236；SqlHelper.java:280-282；ServiceImpl.java:28 链路"
+        },
+        {
+          "criterion": "任务C：本仓事实核对",
+          "status": "passed",
+          "evidence": "DataChangeInterceptor.java:105-107/191-193/235-237/139；SDictDataServiceImpl:109/128/313/339/355；DictTypeController:210-236；SDictTypeServiceImpl:420；ClickHouse:658-660/846-858/320-330；策略类 21 个"
+        },
+        {
+          "criterion": "结论 pass/needs_revision 并给新问题分级",
+          "status": "passed",
+          "evidence": "无 P0/P1；新增 5 条 P2 已列"
+        }
+      ],
+      "commandsRun": [
+        {
+          "command": "gh api repos/baomidou/mybatis-plus contents ...?ref=v3.5.18 (CrudRepository/Constants/BaseMapper/SqlHelper/ServiceImpl)",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "5 个文件下载并逐行读取"
+        },
+        {
+          "command": "grep/glob 本仓源码核对行号与策略类计数",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "策略类 21、param1 42 处 = 21×2"
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "subject": "审核 003 详细实施计划（文档审核 + ponytail-review 叠加）",
+      "description": "目标：审核 003 详细实施计划。此计划是唯一执行依据。\n\n必读文件（先读，再评）：\n1. docs/原型设计、需求设计、需求规格（详细需求规格说明书）、实施计划/20_需求设计、详细需求规格说明书、实施计划/001-字典类型与字典数据变更日志/001-字典类型与字典数据变更日志-详细需求规格说明书.md\n2. 同目录 002-字典类型与字典数据变更日志-实施计划.md\n3. 同目录 003-字典类型与字典数据变更日志-详细实施计划.md（本次审核对象）\n\n技能要求（必须调用 skill 工具加载，不得凭名称执行）：\n- 先加载 skill: ponytail-review。按它的流程审 003 的每个 Task。重点：是否有比 003 更小的改动、003 是否引入需求外代码、每个 Task 的代码是否必要。\n- 需要时加载 skill: code-review 的 Standards 轴。\n\n必须核对的事实（逐条给证据行号）：\nA. 003 Task 1 的注解写法与 scm-bean/.../master/warehouse/MWarehouseEntity.java 现有写法一致（包导入路径 com.xinyirun.scm.common.annotations.*）。\nB. 003 Task 3/5 用 Constants.ENTITY 取 \"et\"。核对 mybatis-plus 3.5.18 中 Constants.ENTITY 是否等于 \"et\"，以及 MapperMethod.ParamMap 是否可从 org.apache.ibatis.binding 导入。\nC. 003 的测试能否编译：SDictTypeMapper / SDictDataMapper 是否有 selectById(Serializable) 可用；SDataChangeLogDetailVo 是否有 getTable_id/getOrder_code/getEntity_name 与 setClm_name/setClm_label/setNew_value/setOld_value（SLogDataChangeDetailVo）。\nD. 003 是否违反用户硬约束：不新增方法到现有类、不新增 VO。核对 003 新增的 buildVo / timeExtension / resolveTypeCode 是否都在**新类**内。\nE. 003 的命令是否正确：mvn -pl scm-core -am test -Dtest=... 能否在 Windows PowerShell 下执行；grep -c 是否可用（Windows）。\nF. 003 的 Task 2 测试里 new 空策略类后直接赋值 strategy.dictTypeMapper / strategy.staffMapper —— 核对这两个字段在类内是否包私有（非 private），且测试类与策略类同包。\nG. 001 的 AC-01..AC-09 与 003 的 Task 是否一一覆盖。列出未覆盖项。\n\n输出格式（简体中文，ASD-STE100：短句、一义一句）：\n结论：pass 或 needs_revision\nfindings 表：编号 | 严重级 P0/P1/P2 | 问题 | 需要的修正 | 证据（文件:行号）\nponytail 段：3 条以内。写「003 里可以删掉或简化的东西」。没有就写「无」。\n不得修改任何文件。只审。",
+      "status": "failed",
+      "assignee": "spec-document-reviewer",
+      "dependencies": [],
+      "attempt": 1,
+      "createdAt": 1796619814148,
+      "updatedAt": 1796619955972,
+      "kind": "work",
+      "attemptId": "dba20c5c-be18-4b2e-a1c9-ce0061d47a3e",
+      "reassigning": false,
+      "output": "结论：needs_revision。003 结构可用，最小改动方向正确。但有 3 条 P1 阻塞：G-08 与 Task 3/5 自相矛盾；Task 4 测试代码 clm 链式 setter 无法编译；AC-01..AC-07 与 AC-09 无执行步骤，验收不可闭环。另有 6 条 P2。全部可在文档层修订，不需要改代码。",
+      "verdict": "needs_revision",
+      "findings": [
+        {
+          "id": "003-P1-1",
+          "severity": "high",
+          "problem": "G-08「不写私有辅助方法。取值代码内联」与 Task 3 步骤 6、步骤 8、Task 5 步骤 3 冲突。三处都新增私有方法：buildVo（003:497）、timeExtension（003:544）、resolveTypeCode（003:686）。003:492 又写「G-02 允许」，与 G-08 互斥。执行代理按 G-08 会内联或停手。",
+          "requiredFix": "把 G-08 改为：允许在新类内写私有辅助方法；禁止给现有类新增方法。删除「取值代码内联」一句。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 57
+        },
+        {
+          "id": "003-P1-2",
+          "severity": "high",
+          "problem": "Task 4 测试代码 new SDictTypeEntity().setId(9L).setCode(\"sys_delete_type\") 无法编译。SDictTypeEntity 的 @Accessors 被注释，setter 返回 void。同仓 SDictDataEntity 才开链式。",
+          "requiredFix": "改成三条语句：先 new，再 setId，再 setCode。不要用链式写法。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 629
+        },
+        {
+          "id": "003-P1-3",
+          "severity": "high",
+          "problem": "003:30 声明验收为 AC-01 至 AC-09。Task 1 至 Task 6 只有单测与构建。AC-01、AC-02、AC-03、AC-04、AC-05、AC-06、AC-07、AC-09 没有执行步骤。003:738 只要求「未执行时必须写明」，等于允许跳过验收。001 §9.2 的 V-05 至 V-12 未被引用为步骤。",
+          "requiredFix": "增加 Task 7（或 Task 6 新步骤）：按 001:455-462 逐条执行 V-05 至 V-11，记录 AC 结果；AC-09 抽查 1 个现有实体。无法执行时标为未验证，不得计为通过。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 30
+        },
+        {
+          "id": "003-P2-4",
+          "severity": "medium",
+          "problem": "Task 5 步骤 4 写「同 Task 3。改类型名」。字典数据的 getOrderCode 会返回该行自身 code。这与 buildVo 的 resolveTypeCode（003:668）返回所属类型编码不一致。同一接口内 order_code 出现两种语义。",
+          "requiredFix": "Task 5 显式写出 getOrderCode：selectById(id) 取 dict_type_id，再 resolveTypeCode；不要写「同 Task 3」。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 522
+        },
+        {
+          "id": "003-P2-5",
+          "severity": "medium",
+          "problem": "校验命令用 grep -c（003:193、003:196）与 grep -rn（003:720）。本机是 Windows，PowerShell 与 cmd 无 grep，命令会失败。校验被静默跳过。",
+          "requiredFix": "改用 findstr /c 或 Select-String，或改为单元测试断言 tableColumns 的列数。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 193
+        },
+        {
+          "id": "003-P2-6",
+          "severity": "medium",
+          "problem": "Task 4 只给正文差异，未给字段声明与 setUp。代码 003:603、003:628 直接使用 dictTypeMapper 与 dictDataMapper，测试类片段无这两处定义，不可直接编译。003:221 还 import 了未使用的 SLogDataChangeDetailVo。",
+          "requiredFix": "补全测试类骨架：三个字段、@BeforeEach、boundSqlOf 与实体构造。删除未使用的 import。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 587
+        },
+        {
+          "id": "003-P2-7",
+          "severity": "medium",
+          "problem": "Task 5 步骤 1 写「同 Task 3。改：实体、Mapper、类名」。该写法可被读成替换 Mapper。resolveTypeCode（003:690）依赖 dictTypeMapper，替换后编译失败。",
+          "requiredFix": "写明类内注入两个 Mapper：dictDataMapper 与 dictTypeMapper。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 653
+        },
+        {
+          "id": "003-P2-8",
+          "severity": "low",
+          "problem": "timeExtension 的 try/catch 与 log 冗余。调用方 SLogDataChangeDetailClickHouseService.java:918-921 已捕获全部异常并返回 null。",
+          "requiredFix": "删除 try/catch 与 log.error，直接查库。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 548
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "subject": "复审 003 详细实施计划 v2（8 条 + ponytail 3 条处理结果）",
+      "description": "目标：复审 003 v2。判断能否作为执行依据。\n\n文件：docs/原型设计、需求设计、需求规格（详细需求规格说明书）、实施计划/20_需求设计、详细需求规格说明书、实施计划/001-字典类型与字典数据变更日志/003-字典类型与字典数据变更日志-详细实施计划.md\n\n逐条核对你在 t3 提的 8 条与 ponytail 3 条是否已改到位。给行号证据。\n另核对新增内容的正确性：\n1. Task 7 的 V-05 至 V-12 表，是否与 001 §9.2 及 AC-01..AC-09 一致。不一致要点名。\n2. Task 2 的 insert_collectsFourLabels 与 Task 4 的 insert_collectsElevenLabels：断言 getTableColumns().getColumns().size() 与 getTable_name() 是否成立。核对 SDataChangeColumnsVo 的字段名与 AnnotationUtil 的返回。\n3. Task 3 步骤 9 去掉 try/catch 后，Signature 是否仍能编译（Objects.isNull、LocalDateTime 已 import）。\n4. Task 5 步骤 4 getOrderCode 是否与 buildVo 语义一致。\n5. 是否新增了 t3 未提的新问题。\n\n要求：\n- 加载 skill: ponytail-review。再审一次最小改动。\n- 不得修改任何文件。\n- 输出：结论 pass 或 needs_revision。findings 表：编号 | 级别 | 问题 | 修正 | 证据行号。P0/P1 阻塞，P2 不阻塞。\n- ASD-STE100 短句。",
+      "status": "failed",
+      "assignee": "spec-document-reviewer",
+      "dependencies": [],
+      "attempt": 1,
+      "createdAt": 1796620003495,
+      "updatedAt": 1796620120776,
+      "kind": "work",
+      "attemptId": "02fbef96-5df9-4869-93a0-1bfecdca68d9",
+      "reassigning": false,
+      "output": "复审 003 v2：needs_revision。t3 的 8 条与 ponytail 3 条已全部改到位（逐条核对通过），但新增 Task 7 引入 4 条 P1 与 5 条 P2。全部为文档层修订，不需改代码。\n\nP1（阻塞）\n1) 003:829 缺 Redis LOG_DATA_CHANGE 开关前置。证据 DataChangeInterceptor.java:122/126、001:447-449。\n2) 003:839 V-07「11 个非空字段」与 001:457 冲突。证据 SLogDataChangeDetailClickHouseService.java:658-660。\n3) 003:841 V-09 漏「非末行」并新增「下移」。证据 SDictDataServiceImpl.java:339。\n4) 003:847 V-12 语义被替换成 AC-09 回归抽查。001:462 的 V-12 是按 order_code 查明细列表接口。\n\nP2：003:837 V-05 硬期望 4 字段；003:818 步骤 3 命令重复且无法验注解 FQCN（001:441 V-04）；003:364/376 @Slf4j 与 sfl4j import 已无用；003:465 兜底 Long.valueOf 会抛异常违反 §3.3:71；003:771 每行 1 次类型查询。\n\n核对通过项（不报）：SDataChangeColumnsVo.java:27/32 有 table_name 与 columns(List)，AnnotationUtil.java:36/48/51 每标签一列，故 4/11 两处断言成立；Task 3 步骤 9 的 Objects/LocalDateTime 已在 :370-371 import，去掉 try/catch 后仍可编译，签名与 IDataChangeStrategyService.java:48/56 一致，调用方 ClickHouse:918-921 已兜底；Task 5 步骤 4 getOrderCode 与 buildVo 同用 resolveTypeCode，语义一致。",
+      "verdict": "needs_revision",
+      "findings": [
+        {
+          "id": "003v2-P1-1",
+          "severity": "high",
+          "problem": "Task 7 前置条件缺 Redis LOG_DATA_CHANGE 开关与 dev profile。开关关闭时拦截器整体跳过，V-05..V-11 全部为 0 条，验收必假失败。",
+          "requiredFix": "改为「MySQL、Redis、RabbitMQ、ClickHouse 可用；Redis LOG_DATA_CHANGE=1；服务以 dev 启动；已授权操作测试数据」。与 001 §9.2 前置条件 1-3 对齐。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 829,
+          "resolved": false
+        },
+        {
+          "id": "003v2-P1-2",
+          "severity": "high",
+          "problem": "V-07 期望写「明细含 11 个非空字段」。handleInsert 只收非空值，descr 与 extra1..4 常为空，实际字段数随表单变化。与 001 V-07「只含非空字段，字段个数随表单内容变化」冲突。",
+          "requiredFix": "改为「明细只含非空字段。至少含字典标签、字典键值、字典排序、所属类型ID、是否删除。字段个数随表单变化」。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 839,
+          "resolved": false
+        },
+        {
+          "id": "003v2-P1-3",
+          "severity": "high",
+          "problem": "V-09 写「排序上移、下移」，漏 001 的「非末行」限制。本次新增「下移」操作。末行下移时 SDictDataServiceImpl.java:339 判定条件为 sourceIndex != list.size()，恒真，随后的 list.get(targetIndex) 越界。执行该步骤必报错。",
+          "requiredFix": "改为「排序上移（非末行）」。删「下移」。另注末行下移属既有缺陷 F-04，不在本次范围。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 841,
+          "resolved": false
+        },
+        {
+          "id": "003v2-P1-4",
+          "severity": "high",
+          "problem": "V-12 被改成「抽查 1 个已实装实体，证明无回归」，那是 AC-09。001 V-12 是「按单号查询：明细列表接口 order_code 条件返回上述记录」。001 的 V-12 因此无执行步骤。",
+          "requiredFix": "步骤 2 改编号为 AC-09 回归抽查。另补一步 V-12：用明细列表接口按 order_code 查 V-05/V-07 产生的记录，确认返回。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 847,
+          "resolved": false
+        },
+        {
+          "id": "003v2-P2-5",
+          "severity": "low",
+          "problem": "V-05 期望「明细含 4 个字段」为硬指标。新增字典类型时 descr 可空，明细可能只有 3 个字段。",
+          "requiredFix": "改为「明细含字典名称、字典编码、是否删除等非空字段。字段个数随表单变化」。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 837,
+          "resolved": false
+        },
+        {
+          "id": "003v2-P2-6",
+          "severity": "low",
+          "problem": "Task 6 步骤 3 的命令与步骤 2 完全相同（mvn -pl scm-core test -Dtest=...）。文档自己在 :823 承认单测不覆盖注解类名。001 §9.1 V-04 要求核对「类名与实体注解的 type 完全一致」，现无任何可执行校验。",
+          "requiredFix": "删步骤 3 的重复命令。改为 `findstr /C:\"DataChangeStrategySDictTypeEntityServiceImpl\" scm-bean\\src\\main\\java\\com\\xinyirun\\scm\\bean\\entity\\sys\\config\\dict\\SDictTypeEntity.java`（PowerShell 用 Select-String），或单测内加 Class.forName 断言。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 818,
+          "resolved": false
+        },
+        {
+          "id": "003v2-P2-7",
+          "severity": "low",
+          "problem": "Task 3 类头保留 import lombok.extern.slf4j.Slf4j 与 @Slf4j，但 P2-8 修订后类内已无 log 调用点。多余注解与 import 违反最小改动。",
+          "requiredFix": "删 :364 的 import 与 :376 的 @Slf4j。Task 5 步骤 1「同 Task 3」同步。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 364,
+          "resolved": false
+        },
+        {
+          "id": "003v2-P2-8",
+          "severity": "low",
+          "problem": "getDataChangeVoByDelete 兜底分支 Long.valueOf(String.valueOf(parameterObject)) 会抛 NumberFormatException。§3.3 规则 2 要求「取不到实体时返回 null。不抛异常」。异常被拦截器 catch 吞掉后表现为 0 条日志。",
+          "requiredFix": "兜底分支加 try/catch 返回 null，或仅接受 Number 与实体两种形态。Task 5 同步。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 465,
+          "resolved": false
+        },
+        {
+          "id": "003v2-P2-9",
+          "severity": "low",
+          "problem": "dict_data 的 buildVo 每行调用 resolveTypeCode，即每行 1 次 dictTypeMapper.selectById。排序更新 N 行时在事务内产生 N 次查询。",
+          "requiredFix": "可接受但需记入风险。若要收敛，在 buildVo 之外按 dict_type_id 缓存本次调用内的结果；不缓存则保留现写法，不必改。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 771,
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "subject": "复审 003 v3（t4 的 4 P1 + 5 P2 处理结果）",
+      "description": "目标：复审 003 v3。判断能否作为执行依据。\n\n文件：docs/原型设计、需求设计、需求规格（详细需求规格说明书）、实施计划/20_需求设计、详细需求规格说明书、实施计划/001-字典类型与字典数据变更日志/003-字典类型与字典数据变更日志-详细实施计划.md\n\n逐条核对 t4 的 4 条 P1 与 5 条 P2。给行号证据。\n另核对本次新增内容：\n1. Task 2 / Task 4 新增 annotation_pointsToExistingClass：import 是否齐（DataChangeEntityAnnotation、org.springframework.stereotype.Service）；SDictTypeEntity/SDictDataEntity 类是否真带该注解（需 Task 1 先做，故断言在红阶段会失败——核对红阶段期望是否合理）。\n2. Task 2 期望 Tests run: 9、Task 4 期望 9、Task 6 期望 18 是否与实际测试方法数一致。\n3. Task 3 的 delete 分支 NumberFormatException 处理是否与 §3.3「不抛异常」一致。\n4. §11.3 表是否与本次实际改动一致。\n5. 有无新引入的矛盾。\n\n要求：加载 skill: ponytail-review 再审最小改动。不得修改文件。输出结论 pass 或 needs_revision。findings 表：编号 | 级别 | 问题 | 修正 | 证据行号。ASD-STE100 短句。",
+      "status": "completed",
+      "assignee": "spec-document-reviewer",
+      "dependencies": [],
+      "attempt": 1,
+      "createdAt": 1796620157535,
+      "updatedAt": 1796620205202,
+      "kind": "work",
+      "attemptId": "0f6a7aa3-0b74-4e68-a90d-61d44a2f3589",
+      "reassigning": false,
+      "output": "复审 003 v3：pass。t4 的 4 条 P1 与 5 条 P2 全部改到位，逐条核对通过。剩余 5 条 P2 不阻塞执行。\n\nt4 条款核对（行号证据）\n- P1-1 → 003:854-859 前置补齐 4 项，引 DataChangeInterceptor.java:115-126。实测该区间为 redis 键「数据源名::CACHE_PC.CACHE_CONFIG」+ 回退 s_config(:115-123)、开关判定(:126)。引用准确。\n- P1-2 → 003:869 V-07 改为「只含非空字段，个数随表单变化，至少含 5 项」，与 001:457 一致。\n- P1-3 → 003:871 V-09 改为「上移（非末行）」，删下移，补「其余行 details 为 null」，与 001:100/459 一致。\n- P1-4 → 003:877-885 步骤 2 恢复 V-12「按 order_code 查明细列表接口」，AC-09 回归抽查单列步骤 3。\n- P2-5 → 003:867 V-05 删「4 个字段」硬指标。\n- P2-6 → 003:313-319、:717-723 新增 annotation_pointsToExistingClass；003:844-848 删重复命令。\n- P2-7 → 003:359-395 类头已无 lombok import 与 @Slf4j，类内无 log 调用。\n- P2-8 → 003:475-479 try/catch(NumberFormatException) return null，符合 §3.3:71「不抛异常」。\n- P2-9 → 003:823 记为已知风险，不改代码。\n\n新增内容核对\n- import 齐：DataChangeEntityAnnotation(:202/:591) 与 org.springframework.stereotype.Service(:209/:599)。DataChangeEntityAnnotation.java:10 为 RetentionPolicy.RUNTIME，故 getAnnotation 可用；Service 亦为 RUNTIME。\n- 红阶段期望合理：测试引用 DataChangeStrategySDict*EntityServiceImpl 与包私有字段(:225-226/:617-619)，Task 3/5 未完成时必然编译失败，故「编译失败」成立。注解断言只在 Task 1 完成后才有意义，顺序为 Task 1→2，成立。\n- 测试数：Task 2 九例、Task 4 九例，:567/:828 的 9 与 :842 的 18 与实际方法数一致。\n- delete 分支：:465-489 与 §3.3 一致。\n- §11.3 表九行，八行与实际改动一致；P1-3 行说明略夸大（见 P2-1）。\n\n剩余 P2（不阻塞）\n1) 003:956 声称注明 F-04，全文无 F-04。2) 003:79 RC-01 仍含「下移」。3) 003:755 「改包名末段」是错指令（两类同包）。4) 003:883 「001 未定义该步」与 001:104 AC-09 冲突。5) 003:844 空勾选项。\n\n结论：003 v3 可作为执行依据。",
+      "verdict": "pass",
+      "findings": [
+        {
+          "id": "003v3-P2-1",
+          "severity": "low",
+          "problem": "§11.3 P1-3 的处理栏写「已改。只留上移，注明末行问题属 F-04」。但 V-09 行(:871)只写「（非末行）」。全文无 F-04 字样。说明与实际不符。",
+          "requiredFix": "二选一。删说明里的「注明末行问题属 F-04」。或在 :871 后加一句「末行下移属既有缺陷 F-04，本次不验证」。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 956,
+          "resolved": false
+        },
+        {
+          "id": "003v3-P2-2",
+          "severity": "low",
+          "problem": "RC-01 仍写「排序上移、下移调用 updateBatchById」。V-09(:871)已改为只验上移。按 RC-01 验下移时，末行会触发 F-04（SDictDataServiceImpl.java:339）。两处口径矛盾。",
+          "requiredFix": "RC-01 改为「排序上移调用 updateBatchById」。删「下移」。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 79,
+          "resolved": false
+        },
+        {
+          "id": "003v3-P2-3",
+          "severity": "low",
+          "problem": "Task 5 步骤 1 写「同 Task 3。改包名末段、实体、类名」。两个策略类同在 sysconfig/dict 包（§5:92-93）。测试的 package 也是同包（:585）。「改包名末段」是错指令。执行者可能写成别的包，与测试包不一致。",
+          "requiredFix": "删「改包名末段」。改为「改 import 的实体与 Mapper、类名、实体参数类型」。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 755,
+          "resolved": false
+        },
+        {
+          "id": "003v3-P2-4",
+          "severity": "low",
+          "problem": "步骤 3 写「001 未定义该步」。001:104 的 AC-09 就是「原有已实装实体的日志功能不回归」。说明与 001 冲突，会让执行者误判 AC-09 无出处。",
+          "requiredFix": "改为「对应 001 AC-09」。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 883,
+          "resolved": false
+        },
+        {
+          "id": "003v3-P2-5",
+          "severity": "low",
+          "problem": "Task 6 步骤 3 无命令、无断言，是空勾选项。内容与 §11.3 P2-6 重复。",
+          "requiredFix": "删该步骤。或改为正文注释，不作勾选项。",
+          "file": "003-字典类型与字典数据变更日志-详细实施计划.md",
+          "line": 844,
+          "resolved": false
+        }
+      ]
+    },
+    {
+      "id": "t6",
+      "subject": "审核字典变更日志实现与设计一致性（含 ponytail-review）",
+      "description": "你是独立审核员。你没有参与实现。请检查实现代码与设计文档是否一致。\n\n## 先加载技能\n调用 skill 工具加载 ponytail-review，按其要求执行。再加载 receiving-code-review 了解评审口径。\n\n## 变更范围（全部未提交，工作区改动）\nBase 检查点 commit：529845269987e4230fa7b76b0a58dd289a34fcda\n用 `git diff 529845269987e4230fa7b76b0a58dd289a34fcda -- scm-bean scm-core` 看实体改动。\n用 `git status --porcelain --untracked-files=all` 看新增文件。\n\n新增文件（4 个）：\n- scm-core/src/main/java/com/xinyirun/scm/core/system/serviceimpl/log/datachange/sysconfig/dict/DataChangeStrategySDictTypeEntityServiceImpl.java\n- scm-core/src/main/java/com/xinyirun/scm/core/system/serviceimpl/log/datachange/sysconfig/dict/DataChangeStrategySDictDataEntityServiceImpl.java\n- scm-core/src/test/java/com/xinyirun/scm/core/system/serviceimpl/log/datachange/sysconfig/dict/DataChangeStrategySDictTypeEntityServiceImplTest.java\n- scm-core/src/test/java/com/xinyirun/scm/core/system/serviceimpl/log/datachange/sysconfig/dict/DataChangeStrategySDictDataEntityServiceImplTest.java\n\n改动文件（2 个）：\n- scm-bean/src/main/java/com/xinyirun/scm/bean/entity/sys/config/dict/SDictTypeEntity.java\n- scm-bean/src/main/java/com/xinyirun/scm/bean/entity/sys/config/dict/SDictDataEntity.java\n\n## 设计依据（必读）\n- docs/原型设计、需求设计、需求规格（详细需求规格说明书）、实施计划/20_需求设计、详细需求规格说明书、实施计划/001-字典类型与字典数据变更日志/001-字典类型与字典数据变更日志-详细需求规格说明书.md\n- docs/原型设计、需求设计、需求规格（详细需求规格说明书）、实施计划/20_需求设计、详细需求规格说明书、实施计划/001-字典类型与字典数据变更日志/003-字典类型与字典数据变更日志-详细实施计划.md\n\n## 必须核对\n1. 实体注解：标签个数与文字是否与 001 §7.3 一致（类型 4 个，数据 11 个）。类注解的 value 与 type 是否正确。type 的全限定名是否指向真实类。\n2. 策略类结构：是否继承 LogChangeBaseServiceImpl、实现 IDataChangeStrategyService、7 个方法是否齐全、签名是否与接口一致。\n3. 参数形态：resolveParameter 是否覆盖 MP 3.5.18 的三种形态（裸实体、et、param1）。是否会在参数缺失时抛异常。\n4. order_code 规则：类型表取 entity.getCode()；数据表取所属类型编码（001 §7.6）。\n5. table_id 与 entity_name 是否正确。\n6. 是否新增了方法到现有类（约束 G-02）。是否新增 VO（约束 G-03）。是否改了拦截器/消费端/现有策略类（G-04/G-05）。\n7. 单测：是否真的覆盖行为，还是只覆盖实现细节。断言是否有效。\n8. 空指针风险：DELETE 路径、selectById 返回 null、u_id 为 null。\n9. 与既有 21 个策略类的写法一致性（对比 master/enterprise/DataChangeStrategyMEnterpriseTypeEntityServiceImpl.java）。\n\n## 独立验证\n用 pwsh 运行（PowerShell 7，不要用 cmd 或 powershell.exe）：\n```\ncd 'D:\\2026_project\\00_scm\\backend\\scm_backend'\n$env:JAVA_HOME='D:\\2025_project\\99_tools\\jdk\\jdk-21.0.10'\n$env:PATH=\"D:\\2025_project\\99_tools\\apache-maven-3.9.9\\bin;$env:JAVA_HOME\\bin;$env:PATH\"\nmvn -o -pl scm-core test -Dtest=\"DataChangeStrategySDict*EntityServiceImplTest\" -DfailIfNoTests=false\n```\n期望 Tests run: 18。若数字不同，报告。\n\n## 禁止\n- 不得修改任何文件。只读审核。\n- 不得 git commit / git add。\n\n## 输出\n1. 结论：pass / needs_revision。\n2. findings 表：编号 | 级别(P0/P1/P2) | 文件:行号 | 问题 | 修正建议。\n3. ponytail 视角：最小改动是否达成，有无过度设计，有无必要代码缺失。\n4. 你实际运行的命令与原始输出摘要。\nASD-STE100 短句。中文。",
+      "status": "completed",
+      "assignee": "code-reviewer",
+      "dependencies": [],
+      "attempt": 1,
+      "createdAt": 1796621164688,
+      "updatedAt": 1796621416137,
+      "kind": "work",
+      "attemptId": "6305fbe3-be16-48f1-b545-0396c1e4c48c",
+      "reassigning": false,
+      "output": "独立只读审核完成：实现与 001 详细需求规格说明书 §7.3/§7.5/§7.6/§7.7/§7.8 一致，约束 G-02/G-03/G-04/G-05 全部满足；实测 mvn -o -pl scm-core test -Dtest=DataChangeStrategySDict*EntityServiceImplTest 得 Tests run: 18, Failures: 0, Errors: 0, Skipped: 0（期望 18）。结论 pass，P0=0，P1=0，P2=6。未修改任何文件，未 git add/commit。",
+      "verdict": "pass",
+      "findings": [
+        {
+          "id": "R-1",
+          "severity": "low",
+          "problem": "resolveParameter 只识别 MapperMethod.ParamMap；普通 java.util.Map 会落到非实体分支返回 null，静默丢日志。当前字典无自定义写 SQL，风险为 0。",
+          "requiredFix": "加 instanceof Map 兜底，或注释说明只支持 MP 内置语句。",
+          "file": "scm-core/src/main/java/com/xinyirun/scm/core/system/serviceimpl/log/datachange/sysconfig/dict/DataChangeStrategySDictTypeEntityServiceImpl.java",
+          "line": 96
+        },
+        {
+          "id": "R-2",
+          "severity": "low",
+          "problem": "§7.5.6 要求1 规定不新增私有辅助方法、取值内联；实现新增 resolveParameter/buildVo/resolveTypeCode/timeExtension 四个私有方法，文档与实现不一致（代码更省，文档把新旧类约束混用）。",
+          "requiredFix": "回填文档：新类可用私有辅助方法，既有类不得新增方法。",
+          "file": "docs/原型设计、需求设计、需求规格（详细需求规格说明书）、实施计划/20_需求设计、详细需求规格说明书、实施计划/001-字典类型与字典数据变更日志/001-字典类型与字典数据变更日志-详细需求规格说明书.md",
+          "line": 0
+        },
+        {
+          "id": "R-3",
+          "severity": "low",
+          "problem": "timeExtension 无 try/catch；parseObject 异常外传，_json_data 为字符串 null 时 entity.getId() NPE。既有 21 个策略类都有 try/catch。字典实体无 extension 字段，路径不可达。",
+          "requiredFix": "加 try/catch 与 entity 空判。",
+          "file": "scm-core/src/main/java/com/xinyirun/scm/core/system/serviceimpl/log/datachange/sysconfig/dict/DataChangeStrategySDictDataEntityServiceImpl.java",
+          "line": 168
+        },
+        {
+          "id": "R-4",
+          "severity": "low",
+          "problem": "buildVo 每行额外查 1 次字典类型 + 1 次员工；批量导入或软删除 500 行约多 1000 次查询。",
+          "requiredFix": "可接受；量大再加缓存，并在 001 §10 补 L 项。",
+          "file": "scm-core/src/main/java/com/xinyirun/scm/core/system/serviceimpl/log/datachange/sysconfig/dict/DataChangeStrategySDictDataEntityServiceImpl.java",
+          "line": 118
+        },
+        {
+          "id": "R-5",
+          "severity": "low",
+          "problem": "data.code 与 type.code 同为 sys_delete_type，单看 assert 分不清 order_code 来源（已由 orderCode_isNullWhenTypeMissing 兜住）；缺参数缺失、字符串型 delete 参数、u_id 为 null 不查员工、result JSON 断言。",
+          "requiredFix": "data.code 改不同值；补 3-4 个行为断言。",
+          "file": "scm-core/src/test/java/com/xinyirun/scm/core/system/serviceimpl/log/datachange/sysconfig/dict/DataChangeStrategySDictDataEntityServiceImplTest.java",
+          "line": 44
+        },
+        {
+          "id": "R-6",
+          "severity": "low",
+          "problem": "暂存区已删除 docs/agents/domain.md、issue-tracker.md、triage-labels.md（AGENTS.md 仍引用），并暂存 .agent-teams 状态文件；与本次实现无关但会混入提交。",
+          "requiredFix": "提交前 git restore --staged docs/agents 与 .agent-teams。",
+          "file": "docs/agents/domain.md",
+          "line": 0
+        }
+      ],
+      "acceptanceResults": [
+        {
+          "criterion": "实体注解与 001 §7.3 一致：类型 4 个标签、数据 11 个标签，类注解 value/type 正确且指向真实类",
+          "status": "passed",
+          "evidence": "Select-String 计数 4 / 11；标签文字逐条比对通过；测试 annotation_pointsToExistingClass 用 Class.forName + @Service 校验"
+        },
+        {
+          "criterion": "策略类结构：继承 LogChangeBaseServiceImpl、实现 IDataChangeStrategyService、7 个方法签名与接口一致",
+          "status": "passed",
+          "evidence": "两个策略类与 IDataChangeStrategyService.java 逐方法比对，签名一致"
+        },
+        {
+          "criterion": "resolveParameter 覆盖 MP 3.5.18 三种参数形态，参数缺失不抛异常",
+          "status": "passed",
+          "evidence": "裸实体、et+param1、仅 et 均覆盖；缺失返回 null；字典 mapper 无 XML 与 @Update/@Insert，写操作全走内置语句"
+        },
+        {
+          "criterion": "order_code 规则符合 §7.6：类型表取 entity.getCode()，数据表取所属类型 code，空值安全",
+          "status": "passed",
+          "evidence": "类型类 :115；数据类 :120 与 :141-147；orderCode_isNullWhenTypeMissing 通过"
+        },
+        {
+          "criterion": "table_id 与 entity_name 正确且空值安全",
+          "status": "passed",
+          "evidence": ":122 / :127 用 getId()==null 判断后 intValue()；entity_name 取实体 FQN；测试断言 table_id=7、entity_name 正确"
+        },
+        {
+          "criterion": "约束 G-02/G-03/G-04/G-05",
+          "status": "passed",
+          "evidence": "git status 仅 2 改 + 4 新；git diff --stat 实体仅 +25 行注解"
+        },
+        {
+          "criterion": "单测覆盖行为且断言有效",
+          "status": "passed",
+          "evidence": "18 个用例断言 table_id/order_code/entity_name/标签数/表名/两种 ParamMap/selectById null/Long 主键删除/注解指向；薄弱处见 R-5"
+        },
+        {
+          "criterion": "空指针风险：DELETE 路径、selectById 返回 null、u_id 为 null",
+          "status": "passed",
+          "evidence": "Delete 分支处理 entity/Number/字符串并捕获 NumberFormatException；selectById null 返回 null；u_id 判空后才查员工"
+        },
+        {
+          "criterion": "与既有 21 个策略类写法一致（对比 master/enterprise 类型策略）",
+          "status": "passed",
+          "evidence": "结构一致；差异 4 处：私有辅助方法、无 @Slf4j、timeExtension 无 try/catch、空值防御更严"
+        }
+      ],
+      "commandsRun": [
+        {
+          "command": "mvn -o -pl scm-core test -Dtest=\"DataChangeStrategySDict*EntityServiceImplTest\" -DfailIfNoTests=false",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "Tests run: 18, Failures: 0, Errors: 0, Skipped: 0；BUILD SUCCESS；Total time 42.784 s"
+        },
+        {
+          "command": "git status --porcelain --untracked-files=all",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "2 个 M（两实体）+ 4 个 ??（2 策略 + 2 测试）"
+        },
+        {
+          "command": "git diff --stat 529845269987e4230fa7b76b0a58dd289a34fcda -- scm-bean scm-core",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "2 files changed, 25 insertions(+)；SDictDataEntity +16、SDictTypeEntity +9"
+        },
+        {
+          "command": "git diff --cached --stat",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "docs 3 新增、docs/agents 3 删除、.agent-teams 2（见 R-6）"
+        },
+        {
+          "command": "Select-String -Pattern '@DataChangeLabelAnnotation'（两个实体）",
+          "status": "passed",
+          "exitCode": 0,
+          "evidence": "SDictTypeEntity=4，SDictDataEntity=11"
+        }
+      ]
+    }
+  ],
+  "taskSeq": 6,
+  "approvedAt": 1796618892100
+}

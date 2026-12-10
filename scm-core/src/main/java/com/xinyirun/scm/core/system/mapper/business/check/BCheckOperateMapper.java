@@ -50,7 +50,7 @@ public interface BCheckOperateMapper extends BaseMapper<BCheckOperateEntity> {
             + "       LEFT JOIN m_staff t3 ON t1.u_id = t3.id                                           											  "
             + "       LEFT JOIN m_customer t5 ON t1.owner_code = t5.code                                											  "
             + "       LEFT JOIN m_warehouse t6 ON t1.warehouse_code = t6.code                           											  "
-            + "       LEFT JOIN s_dict_data t7 ON t7.code = '" + DictConstant.DICT_B_CHECK_OPERATE_STATUS + "' AND t7.dict_value = t1.status          "
+            + "       LEFT JOIN s_dict_data t7 ON t7.dict_type_code = '" + DictConstant.DICT_B_CHECK_OPERATE_STATUS + "' AND t7.dict_value = t1.status          "
             + "  where true                                                                                                                            "
             + "  and (t1.owner_id = #{p1.owner_id} or #{p1.owner_id} is null)"
             + "      ")

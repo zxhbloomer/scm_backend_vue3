@@ -51,9 +51,9 @@ public interface BApPayMapper extends BaseMapper<BApPayEntity> {
             -- 关联员工表，获取修改人信息
             LEFT JOIN m_staff tab3 ON tab3.id = tab1.u_id
             -- 关联付款单状态字典：0-待付款、1-已付款、2-作废、-1-中止付款
-            LEFT JOIN s_dict_data tab4 ON tab4.CODE = 'b_ap_pay_status' AND tab4.dict_value = tab1.status
+            LEFT JOIN s_dict_data tab4 ON tab4.dict_type_code = 'b_ap_pay_status' AND tab4.dict_value = tab1.status
             -- 关联付款类型字典：1-应付、2-预付、3-其他支出
-            LEFT JOIN s_dict_data tab5 ON tab5.CODE = 'b_ap_type' AND tab5.dict_value = tab1.type
+            LEFT JOIN s_dict_data tab5 ON tab5.dict_type_code = 'b_ap_type' AND tab5.dict_value = tab1.type
             -- 关联应付账款主表，获取采购订单信息
             LEFT JOIN b_ap tab6 ON tab6.id = tab1.ap_id
             -- 关联应付账款明细表，获取银行账户信息
@@ -104,9 +104,9 @@ public interface BApPayMapper extends BaseMapper<BApPayEntity> {
             -- 关联员工表，获取修改人信息
             LEFT JOIN m_staff tab3 ON tab3.id = tab1.u_id
             -- 关联付款单状态字典：0-待付款、1-已付款、2-作废、-1-中止付款
-            LEFT JOIN s_dict_data tab4 ON tab4.CODE = 'b_ap_pay_status' AND tab4.dict_value = tab1.status
+            LEFT JOIN s_dict_data tab4 ON tab4.dict_type_code = 'b_ap_pay_status' AND tab4.dict_value = tab1.status
             -- 关联付款类型字典：1-应付、2-预付、3-其他支出
-            LEFT JOIN s_dict_data tab5 ON tab5.CODE = 'b_ap_type' AND tab5.dict_value = tab1.type
+            LEFT JOIN s_dict_data tab5 ON tab5.dict_type_code = 'b_ap_type' AND tab5.dict_value = tab1.type
             -- 关联应付账款主表，获取采购订单信息
             LEFT JOIN b_ap tab6 ON tab6.id = tab1.ap_id
             -- 关联应付账款明细表，获取银行账户信息
@@ -159,8 +159,8 @@ public interface BApPayMapper extends BaseMapper<BApPayEntity> {
           b_ap_pay tab1
           LEFT JOIN m_staff tab2 ON tab2.id = tab1.c_id
           LEFT JOIN m_staff tab3 ON tab3.id = tab1.u_id
-          LEFT JOIN s_dict_data tab4 ON tab4.CODE = 'b_ap_pay_status' AND tab4.dict_value = tab1.status
-          LEFT JOIN s_dict_data tab5 ON tab5.CODE = 'b_ap_type' AND tab5.dict_value = tab1.type
+          LEFT JOIN s_dict_data tab4 ON tab4.dict_type_code = 'b_ap_pay_status' AND tab4.dict_value = tab1.status
+          LEFT JOIN s_dict_data tab5 ON tab5.dict_type_code = 'b_ap_type' AND tab5.dict_value = tab1.type
           LEFT JOIN b_ap tab6 ON tab6.id = tab1.ap_id
           LEFT JOIN b_ap_detail tab7 ON tab7.ap_id = tab1.ap_id
           LEFT JOIN m_bank_accounts tab8 ON tab8.id = tab7.bank_accounts_id
@@ -206,8 +206,8 @@ public interface BApPayMapper extends BaseMapper<BApPayEntity> {
           b_ap_pay tab1
           LEFT JOIN m_staff tab2 ON tab2.id = tab1.c_id
           LEFT JOIN m_staff tab3 ON tab3.id = tab1.u_id
-          LEFT JOIN s_dict_data tab4 ON tab4.CODE = 'b_ap_pay_status' AND tab4.dict_value = tab1.status
-          LEFT JOIN s_dict_data tab5 ON tab5.CODE = 'b_ap_type' AND tab5.dict_value = tab1.type
+          LEFT JOIN s_dict_data tab4 ON tab4.dict_type_code = 'b_ap_pay_status' AND tab4.dict_value = tab1.status
+          LEFT JOIN s_dict_data tab5 ON tab5.dict_type_code = 'b_ap_type' AND tab5.dict_value = tab1.type
           LEFT JOIN b_ap tab6 ON tab6.id = tab1.ap_id
           LEFT JOIN b_ap_detail tab7 ON tab7.ap_id = tab1.ap_id
           LEFT JOIN m_bank_accounts tab8 ON tab8.id = tab7.bank_accounts_id

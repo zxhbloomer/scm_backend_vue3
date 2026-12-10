@@ -75,12 +75,12 @@ public interface BPoContractMapper extends BaseMapper<BPoContractEntity> {
                 'tax_amount', tax_amount,
                 'tax_rate', tax_rate )) as detailListData
                  from b_po_contract_detail GROUP BY po_contract_id) tab2 ON tab1.id = tab2.po_contract_id
-            	LEFT JOIN s_dict_data  tab3 ON tab3.code = 'b_po_contract_status' AND tab3.dict_value = tab1.status
-            	LEFT JOIN s_dict_data  tab4 ON tab4.code = 'b_po_contract_type' AND tab4.dict_value = tab1.type
-            	LEFT JOIN s_dict_data  tab5 ON tab5.code = 'b_po_contract_delivery_type' AND tab5.dict_value = tab1.delivery_type
-            	LEFT JOIN s_dict_data  tab6 ON tab6.code = 'b_po_contract_settle_type' AND tab6.dict_value = tab1.settle_type
-            	LEFT JOIN s_dict_data  tab7 ON tab7.code = 'b_po_contract_bill_type' AND tab7.dict_value = tab1.bill_type
-            	LEFT JOIN s_dict_data  tab8 ON tab8.code = 'b_po_contract_payment_type' AND tab8.dict_value = tab1.payment_type
+            	LEFT JOIN s_dict_data  tab3 ON tab3.dict_type_code = 'b_po_contract_status' AND tab3.dict_value = tab1.status
+            	LEFT JOIN s_dict_data  tab4 ON tab4.dict_type_code = 'b_po_contract_type' AND tab4.dict_value = tab1.type
+            	LEFT JOIN s_dict_data  tab5 ON tab5.dict_type_code = 'b_po_contract_delivery_type' AND tab5.dict_value = tab1.delivery_type
+            	LEFT JOIN s_dict_data  tab6 ON tab6.dict_type_code = 'b_po_contract_settle_type' AND tab6.dict_value = tab1.settle_type
+            	LEFT JOIN s_dict_data  tab7 ON tab7.dict_type_code = 'b_po_contract_bill_type' AND tab7.dict_value = tab1.bill_type
+            	LEFT JOIN s_dict_data  tab8 ON tab8.dict_type_code = 'b_po_contract_payment_type' AND tab8.dict_value = tab1.payment_type
             	-- 关联财务汇总表获取执行进度虚拟列
             	LEFT JOIN b_po_contract_total tab15 ON tab15.po_contract_id = tab1.id
                     LEFT JOIN b_po_order tab12 on tab12.po_contract_id = tab1.id
@@ -179,12 +179,12 @@ public interface BPoContractMapper extends BaseMapper<BPoContractEntity> {
                 'tax_rate', tax_rate )) as detailListData
                  from b_po_contract_detail GROUP BY po_contract_id) tab2 ON tab1.id = tab2.po_contract_id
             	LEFT JOIN b_po_contract_attach tab3 on tab1.id = tab3.po_contract_id
-            	LEFT JOIN s_dict_data  tab6 ON tab6.code = 'b_po_contract_status' AND tab6.dict_value = tab1.status
-            	LEFT JOIN s_dict_data  tab7 ON tab7.code = 'b_po_contract_type' AND tab7.dict_value = tab1.type
-            	LEFT JOIN s_dict_data  tab8 ON tab8.code = 'b_po_contract_delivery_type' AND tab8.dict_value = tab1.delivery_type
-            	LEFT JOIN s_dict_data  tab9 ON tab9.code = 'b_po_contract_settle_type' AND tab9.dict_value = tab1.settle_type
-            	LEFT JOIN s_dict_data  tab10 ON tab10.code = 'b_po_contract_bill_type' AND tab10.dict_value = tab1.bill_type
-            	LEFT JOIN s_dict_data  tab11 ON tab11.code = 'b_po_contract_payment_type' AND tab11.dict_value = tab1.payment_type
+            	LEFT JOIN s_dict_data  tab6 ON tab6.dict_type_code = 'b_po_contract_status' AND tab6.dict_value = tab1.status
+            	LEFT JOIN s_dict_data  tab7 ON tab7.dict_type_code = 'b_po_contract_type' AND tab7.dict_value = tab1.type
+            	LEFT JOIN s_dict_data  tab8 ON tab8.dict_type_code = 'b_po_contract_delivery_type' AND tab8.dict_value = tab1.delivery_type
+            	LEFT JOIN s_dict_data  tab9 ON tab9.dict_type_code = 'b_po_contract_settle_type' AND tab9.dict_value = tab1.settle_type
+            	LEFT JOIN s_dict_data  tab10 ON tab10.dict_type_code = 'b_po_contract_bill_type' AND tab10.dict_value = tab1.bill_type
+            	LEFT JOIN s_dict_data  tab11 ON tab11.dict_type_code = 'b_po_contract_payment_type' AND tab11.dict_value = tab1.payment_type
             	-- 关联财务汇总表获取订单笔数
             	LEFT JOIN b_po_contract_total tab15 ON tab15.po_contract_id = tab1.id
             	-- p1: 采购合同主表ID参数
@@ -340,12 +340,12 @@ public interface BPoContractMapper extends BaseMapper<BPoContractEntity> {
                 'tax_amount', tax_amount,
                 'tax_rate', tax_rate )) as detailListData
                  from b_po_contract_detail GROUP BY po_contract_id) tab2 ON tab1.id = tab2.po_contract_id
-            	LEFT JOIN s_dict_data  tab3 ON tab3.code = 'b_po_contract_status' AND tab3.dict_value = tab1.status
-            	LEFT JOIN s_dict_data  tab4 ON tab4.code = 'b_po_contract_type' AND tab4.dict_value = tab1.type
-            	LEFT JOIN s_dict_data  tab5 ON tab5.code = 'b_po_contract_delivery_type' AND tab5.dict_value = tab1.delivery_type
-            	LEFT JOIN s_dict_data  tab6 ON tab6.code = 'b_po_contract_settle_type' AND tab6.dict_value = tab1.settle_type
-            	LEFT JOIN s_dict_data  tab7 ON tab7.code = 'b_po_contract_bill_type' AND tab7.dict_value = tab1.bill_type
-            	LEFT JOIN s_dict_data  tab8 ON tab8.code = 'b_po_contract_payment_type' AND tab8.dict_value = tab1.payment_type
+            	LEFT JOIN s_dict_data  tab3 ON tab3.dict_type_code = 'b_po_contract_status' AND tab3.dict_value = tab1.status
+            	LEFT JOIN s_dict_data  tab4 ON tab4.dict_type_code = 'b_po_contract_type' AND tab4.dict_value = tab1.type
+            	LEFT JOIN s_dict_data  tab5 ON tab5.dict_type_code = 'b_po_contract_delivery_type' AND tab5.dict_value = tab1.delivery_type
+            	LEFT JOIN s_dict_data  tab6 ON tab6.dict_type_code = 'b_po_contract_settle_type' AND tab6.dict_value = tab1.settle_type
+            	LEFT JOIN s_dict_data  tab7 ON tab7.dict_type_code = 'b_po_contract_bill_type' AND tab7.dict_value = tab1.bill_type
+            	LEFT JOIN s_dict_data  tab8 ON tab8.dict_type_code = 'b_po_contract_payment_type' AND tab8.dict_value = tab1.payment_type
             	-- 关联财务汇总表获取执行进度虚拟列
             	LEFT JOIN b_po_contract_total tab15 ON tab15.po_contract_id = tab1.id
                     LEFT JOIN b_po_order tab12 on tab12.po_contract_id = tab1.id

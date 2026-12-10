@@ -33,11 +33,24 @@ public class SDictDataEntity extends BaseEntity<SDictDataEntity> implements Seri
     private Long id;
 
     /**
-     * 字典类型表code
+     * 本表流水号
+     *
+     * 由编码管理表按 s_dict_data 逐行取号生成，仅标识这一条键值记录；
+     * 字典编码不在此列，取 dict_type_code。
      */
-    @DataChangeLabelAnnotation("字典编码")
+    @DataChangeLabelAnnotation("编码流水号")
     @TableField("code")
     private String code;
+
+    /**
+     * 所属字典的类型编码
+     *
+     * 与 s_dict_type.code 同值，页面按字典编码查询键值时用这一列；
+     * code 列改存本表流水号后，业务侧不再拿 code 当字典编码用。
+     */
+    @DataChangeLabelAnnotation("字典编码")
+    @TableField("dict_type_code")
+    private String dict_type_code;
 
     /**
      * 字典类型表id主键

@@ -25,6 +25,9 @@ public class SDictDataVo implements Serializable {
 
     private String code;
 
+    /** 所属字典的类型编码，与 s_dict_type.code 同值；与下方 dictTypeCode（字典分类属性）不是同一个字段 */
+    private String dict_type_code;
+
     /**
      * 字典类型表id主键
      */

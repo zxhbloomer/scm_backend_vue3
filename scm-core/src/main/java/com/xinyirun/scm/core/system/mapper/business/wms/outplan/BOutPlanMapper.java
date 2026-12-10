@@ -101,8 +101,8 @@ public interface BOutPlanMapper extends BaseMapper<BOutPlanEntity> {
                  LEFT JOIN m_location tt6 ON tt6.id = tt1.location_id                                                                                  
                  LEFT JOIN m_bin tt7 ON tt7.id = tt1.bin_id                                                                                            
              GROUP BY tt1.out_plan_id) tab2 ON tab1.id = tab2.out_plan_id                                                                                
-           		LEFT JOIN s_dict_data  tab3 ON tab3.code = 'b_out_plan_status' AND tab3.dict_value = tab1.status                  
-           		LEFT JOIN s_dict_data  tab4 ON tab4.code = 'b_out_plan_type' AND tab4.dict_value = tab1.type                      
+           		LEFT JOIN s_dict_data  tab3 ON tab3.dict_type_code = 'b_out_plan_status' AND tab3.dict_value = tab1.status                  
+           		LEFT JOIN s_dict_data  tab4 ON tab4.dict_type_code = 'b_out_plan_type' AND tab4.dict_value = tab1.type                      
                                                                        
            LEFT JOIN m_staff tab13 ON tab13.id = tab1.c_id                                                                                               
            LEFT JOIN m_staff tab14 ON tab14.id = tab1.u_id                                                                                               
@@ -288,8 +288,8 @@ public interface BOutPlanMapper extends BaseMapper<BOutPlanEntity> {
                  LEFT JOIN m_bin tt7 ON tt7.id = tt1.bin_id                                                                                            
              GROUP BY tt1.out_plan_id) tab2 ON tab1.id = tab2.out_plan_id                                                                                
            		LEFT JOIN b_out_plan_attach tab3 on tab1.id = tab3.out_plan_id                                                                               
-           		LEFT JOIN s_dict_data  tab6 ON tab6.code = 'b_out_plan_status' AND tab6.dict_value = tab1.status                  
-           		LEFT JOIN s_dict_data  tab7 ON tab7.code = 'b_out_plan_type' AND tab7.dict_value = tab1.type                      
+           		LEFT JOIN s_dict_data  tab6 ON tab6.dict_type_code = 'b_out_plan_status' AND tab6.dict_value = tab1.status                  
+           		LEFT JOIN s_dict_data  tab7 ON tab7.dict_type_code = 'b_out_plan_type' AND tab7.dict_value = tab1.type                      
            		LEFT JOIN m_staff tab13 ON tab13.id = tab1.c_id                                                                                             
            		LEFT JOIN m_staff tab14 ON tab14.id = tab1.u_id                                                                                             
            		WHERE TRUE AND tab1.id = #{p1}                                                                                                              
@@ -508,8 +508,8 @@ public interface BOutPlanMapper extends BaseMapper<BOutPlanEntity> {
                        LEFT JOIN m_location tt6 ON tt6.id = tt1.location_id                                                                                  
                        LEFT JOIN m_bin tt7 ON tt7.id = tt1.bin_id                                                                                            
                    GROUP BY tt1.out_plan_id) tab2 ON tab1.id = tab2.out_plan_id                                                                                
-              		LEFT JOIN s_dict_data  tab3 ON tab3.code = 'b_out_plan_status' AND tab3.dict_value = tab1.status                  
-              		LEFT JOIN s_dict_data  tab4 ON tab4.code = 'b_out_plan_type' AND tab4.dict_value = tab1.type                      
+              		LEFT JOIN s_dict_data  tab3 ON tab3.dict_type_code = 'b_out_plan_status' AND tab3.dict_value = tab1.status                  
+              		LEFT JOIN s_dict_data  tab4 ON tab4.dict_type_code = 'b_out_plan_type' AND tab4.dict_value = tab1.type                      
                LEFT JOIN m_staff tab13 ON tab13.id = tab1.c_id                                                                                               
                LEFT JOIN m_staff tab14 ON tab14.id = tab1.u_id                                                                                               
               		WHERE TRUE                                                                                                                                  

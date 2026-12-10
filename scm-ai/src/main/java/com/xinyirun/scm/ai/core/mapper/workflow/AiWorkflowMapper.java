@@ -220,7 +220,7 @@ public interface AiWorkflowMapper extends BaseMapper<AiWorkflowEntity> {
             t1.dbversion
         FROM ai_workflow t1
         LEFT JOIN s_dict_data t2
-          ON t2.code = 'ai_workflow_category'
+          ON t2.dict_type_code = 'ai_workflow_category'
           AND t2.dict_value = t1.category
         WHERE t1.is_enable = 1
           AND (t1.is_public = 1 OR t1.c_id = #{userId})

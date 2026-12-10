@@ -34,7 +34,7 @@ WhAppSDictDataMapper extends BaseMapper<SDictDataEntity> {
         + "       t1.label text ,                                                   "
         + "       t1.dict_value value,                                              "
         + "       t1.descr,                                                         "
-        + "       t1.code,                                                          "
+        + "       t1.dict_type_code AS code,                                                          "
         + "       t1.is_del,                                                        "
         + "       t1.c_id,                                                          "
         + "       t1.c_time,                                                        "

@@ -82,12 +82,12 @@ public interface AppSDictDataMapper extends BaseMapper<SDictDataEntity> {
      * 页面查询列表
      */
     @Select("    "
-            + "   select t1.code,                                                                                           "
+            + "   select t1.dict_type_code AS code,                                                                                           "
             + "          t1.label,                                                                                          "
             + "          t1.dict_value as `value`                                                                           "
             + "     from s_dict_data t1                                                                                     "
             + "    where true                                                                                               "
-            + "      and (t1.code =  #{p1.code, jdbcType=VARCHAR} or #{p1.code, jdbcType=VARCHAR} is null )                 "
+            + "      and (t1.dict_type_code =  #{p1.code, jdbcType=VARCHAR} or #{p1.code, jdbcType=VARCHAR} is null )                 "
             + "          ")
     List<AppNutuiNameAndValue> selectNutuiNameAndValue(@Param("p1") AppNutuiNameAndValue searchCondition );
 }

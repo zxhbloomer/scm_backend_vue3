@@ -53,9 +53,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                             AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id
             where true
                 AND (t1.uscc like CONCAT ('%',#{p1.uscc,jdbcType=VARCHAR},'%') or #{p1.uscc,jdbcType=VARCHAR} is null)
@@ -101,9 +101,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                             AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id
             where true
                 -- 删除0-未删除，1-已删除
@@ -155,9 +155,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                             AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id
             where true
                 -- 删除0-未删除，1-已删除
@@ -185,9 +185,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                             AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id
             where true
                 -- 删除0-未删除，1-已删除
@@ -215,9 +215,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                          AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id
             where true
                 -- 删除0-未删除，1-已删除
@@ -251,9 +251,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                          AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id
             where true
                 -- 主体企业：0-false（不是）、1-true（是）
@@ -282,9 +282,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                          AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id,(select @row_num:=0) t7
             where true
                 AND (t1.uscc like CONCAT ('%',#{p1.uscc,jdbcType=VARCHAR},'%') or #{p1.uscc,jdbcType=VARCHAR} is null)
@@ -321,7 +321,7 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
      * SQL中使用的常量: m_enterprise_type(企业类型)
      */
     @Select("""
-            select dict_value as dict_id ,label as dict_label from s_dict_data where code = 'm_enterprise_type'
+            select dict_value as dict_id ,label as dict_label from s_dict_data where dict_type_code = 'm_enterprise_type'
             """)
     List<MEnterpriseVo> getType();
 
@@ -345,7 +345,7 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             FROM
             	m_enterprise t1
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             		LEFT JOIN (
             		SELECT
             			subt1.enterprise_id,
@@ -353,7 +353,7 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             			GROUP_CONCAT( subt2.label ORDER BY subt1.enterprise_id SEPARATOR ',' ) AS type_names
             		FROM
             			m_enterprise_types subt1
-            			left join s_dict_data subt2 on subt1.type = subt2.dict_value and   subt2.code = 'm_enterprise_type'
+            			left join s_dict_data subt2 on subt1.type = subt2.dict_value and   subt2.dict_type_code = 'm_enterprise_type'
             		GROUP BY
             			subt1.enterprise_id
             		) AS t6 ON t1.id = t6.enterprise_id
@@ -378,7 +378,7 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             FROM
             	m_enterprise t1
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_customer_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_customer_status' AND t5.dict_value = t1.status
             	LEFT JOIN (SELECT t1.enterprise_id,GROUP_CONCAT( t1.type ORDER BY t1.enterprise_id SEPARATOR ',' )AS type_ids
             						FROM
             							m_enterprise_types t1 GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id
@@ -423,9 +423,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                          AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id,(select @row_num:=0) t7
               where true
                -- 删除0-未删除，1-已删除
@@ -484,9 +484,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                          AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id
               where true
                 AND (t1.uscc like CONCAT ('%',#{p1.uscc,jdbcType=VARCHAR},'%') or #{p1.uscc,jdbcType=VARCHAR} is null)
@@ -530,9 +530,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                          AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id
               where true
                 AND (t1.uscc like CONCAT ('%',#{p1.uscc,jdbcType=VARCHAR},'%') or #{p1.uscc,jdbcType=VARCHAR} is null)
@@ -575,9 +575,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                          AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id
               where true
                 AND (t1.uscc like CONCAT ('%',#{p1.uscc,jdbcType=VARCHAR},'%') or #{p1.uscc,jdbcType=VARCHAR} is null)
@@ -620,9 +620,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                          AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id
               where true
                 AND (t1.uscc like CONCAT ('%',#{p1.uscc,jdbcType=VARCHAR},'%') or #{p1.uscc,jdbcType=VARCHAR} is null)
@@ -666,9 +666,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                          AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id
               where true
                 AND (t1.uscc like CONCAT ('%',#{p1.uscc,jdbcType=VARCHAR},'%') or #{p1.uscc,jdbcType=VARCHAR} is null)
@@ -711,9 +711,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                          AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id
               where true
                 AND (t1.uscc like CONCAT ('%',#{p1.uscc,jdbcType=VARCHAR},'%') or #{p1.uscc,jdbcType=VARCHAR} is null)
@@ -755,9 +755,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                          AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id
               where true
                 AND (t1.uscc like CONCAT ('%',#{p1.uscc,jdbcType=VARCHAR},'%') or #{p1.uscc,jdbcType=VARCHAR} is null)
@@ -799,9 +799,9 @@ public interface MEnterpriseMapper extends BaseMapper<MEnterpriseEntity> {
             	LEFT JOIN m_enterprise_attach t2 ON t1.id = t2.enterprise_id
             	LEFT JOIN m_staff t3 ON t1.c_id = t3.id
             	LEFT JOIN m_staff t4 ON t1.u_id = t4.id
-            	LEFT JOIN s_dict_data t5 ON t5.code = 'm_enterprise_status' AND t5.dict_value = t1.status
+            	LEFT JOIN s_dict_data t5 ON t5.dict_type_code = 'm_enterprise_status' AND t5.dict_value = t1.status
             	LEFT JOIN (select t1.enterprise_id, GROUP_CONCAT(t2.label ORDER BY t1.enterprise_id SEPARATOR ', ') as type_names
-            				from m_enterprise_types t1 left join s_dict_data t2 on t2.code = 'm_enterprise_type'
+            				from m_enterprise_types t1 left join s_dict_data t2 on t2.dict_type_code = 'm_enterprise_type'
                          AND t2.dict_value = t1.type GROUP BY t1.enterprise_id ) AS t6 on t1.id = t6.enterprise_id
               where true
                 AND (t1.uscc like CONCAT ('%',#{p1.uscc,jdbcType=VARCHAR},'%') or #{p1.uscc,jdbcType=VARCHAR} is null)

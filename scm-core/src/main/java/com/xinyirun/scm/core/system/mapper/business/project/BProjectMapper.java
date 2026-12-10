@@ -61,13 +61,13 @@ public interface BProjectMapper extends BaseMapper<BProjectEntity> {
             	    )) as detailListData
             	     from b_project_goods GROUP BY project_id) tab2 ON t1.id = tab2.project_id
                  left join s_dict_data t8 ON t1.type = t8.dict_value
-                        AND t8.code = 'b_project_type'
+                        AND t8.dict_type_code = 'b_project_type'
                  left join s_dict_data t9 ON t1.status = t9.dict_value
-                        AND t9.code = 'b_project_status'
+                        AND t9.dict_type_code = 'b_project_status'
                  left join s_dict_data t10 ON t1.payment_method = t10.dict_value
-                        AND t10.code = 'b_project_payment_method'
+                        AND t10.dict_type_code = 'b_project_payment_method'
                  left join s_dict_data t11 ON t1.delivery_type = t11.dict_value
-                        AND t11.code = 'b_project_delivery_type'
+                        AND t11.dict_type_code = 'b_project_delivery_type'
                  left join m_enterprise t14 ON t14.id = t1.finance_id
                 LEFT JOIN m_staff tab13 ON tab13.id = t1.c_id
                 LEFT JOIN m_staff tab14 ON tab14.id = t1.u_id
@@ -265,10 +265,10 @@ public interface BProjectMapper extends BaseMapper<BProjectEntity> {
                 SELECT COUNT(DISTINCT t1.id)
                 FROM b_project t1
                 LEFT JOIN (select project_id from b_project_goods GROUP BY project_id) tab2 ON t1.id = tab2.project_id
-                left join s_dict_data t8 ON t1.type = t8.dict_value AND t8.code = 'b_project_type'
-                left join s_dict_data t9 ON t1.status = t9.dict_value AND t9.code = 'b_project_status'
-                left join s_dict_data t10 ON t1.payment_method = t10.dict_value AND t10.code = 'b_project_payment_method'
-                left join s_dict_data t11 ON t1.delivery_type = t11.dict_value AND t11.code = 'b_project_delivery_type'
+                left join s_dict_data t8 ON t1.type = t8.dict_value AND t8.dict_type_code = 'b_project_type'
+                left join s_dict_data t9 ON t1.status = t9.dict_value AND t9.dict_type_code = 'b_project_status'
+                left join s_dict_data t10 ON t1.payment_method = t10.dict_value AND t10.dict_type_code = 'b_project_payment_method'
+                left join s_dict_data t11 ON t1.delivery_type = t11.dict_value AND t11.dict_type_code = 'b_project_delivery_type'
                 left join m_enterprise t14 ON t14.id = t1.finance_id
                 LEFT JOIN m_staff tab13 ON tab13.id = t1.c_id
                 LEFT JOIN m_staff tab14 ON tab14.id = t1.u_id

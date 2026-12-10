@@ -50,9 +50,9 @@ public interface WhAppMCustomerMapper extends BaseMapper<MCustomerEntity> {
             + "   LEFT JOIN (select tab1.* from s_dict_data tab1 inner join s_dict_type tab2 on tab1.dict_type_id = tab2.id                     	"
             + "              where tab2.code = '" + DictConstant.DICT_M_CUSTOMER_MOLD + "')t6 on t6.dict_value = t.mold                         	"
             + "   LEFT JOIN (select tab1.* from s_dict_data tab1                      	                                                            "
-            + "              where tab1.code = '" + DictConstant.DICT_M_CUSTOMER_STATUS + "')t7 on t7.dict_value = t.status                   "
+            + "              where tab1.dict_type_code = '" + DictConstant.DICT_M_CUSTOMER_STATUS + "')t7 on t7.dict_value = t.status                   "
             + "	  LEFT JOIN (select t1.customer_id, GROUP_CONCAT(t2.label ORDER BY t1.customer_id SEPARATOR ', ') as type_name                      "
-            + "				from m_customer_type t1 left join s_dict_data t2 on t2.code = '" + DictConstant.DICT_M_CUSTOMER_TYPE +"'                "
+            + "				from m_customer_type t1 left join s_dict_data t2 on t2.dict_type_code = '" + DictConstant.DICT_M_CUSTOMER_TYPE +"'                "
             + "                  AND t2.dict_value = t1.type GROUP BY t1.customer_id ) 	AS t8 on t.id = t8.customer_id                              "
             ;
 

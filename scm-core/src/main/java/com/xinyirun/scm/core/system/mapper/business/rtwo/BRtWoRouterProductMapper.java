@@ -47,7 +47,7 @@ public interface BRtWoRouterProductMapper extends BaseMapper<BRtWoRouterProductE
             + " LEFT JOIN m_goods_spec t1 ON t.sku_id = t1.id                                                          "
             + " LEFT JOIN m_goods t2 ON t1.goods_id = t2.id                                                            "
             + " LEFT JOIN m_goods_spec_prop t4 ON t1.prop_id = t4.id                                                   "
-            + " LEFT JOIN s_dict_data t3 ON t.type = t3.dict_value and t3.code = '"+ DictConstant.DICT_B_ROUTER_PRODUCT_TYPE +"'"
+            + " LEFT JOIN s_dict_data t3 ON t.type = t3.dict_value and t3.dict_type_code = '"+ DictConstant.DICT_B_ROUTER_PRODUCT_TYPE +"'"
             + " WHERE t.router_id = #{p1} "
     )
     List<BRtWoRouterProductVo> selectByRouterId(@Param("p1") Integer router_id);

@@ -89,6 +89,30 @@ class MapperSqlSnapshotTest {
         return all;
     }
 
+    /**
+     * 列名替换不能把新列名错拼在前一个标识符后面。
+     *
+     * <p>脚本批量替换时曾把新列名接在旧列名后面（{@code code} 与 {@code dict_type_code} 连成一串）：
+     * 语法上是合法字符串，编译与快照比对都发现不了，只有运行到该语句才会报 Unknown column。
+     * 这里扫源码文本拦住这一类。
+     */
+    @Test
+    void noSplicedColumnNameInMapperSources() throws IOException {
+        Path dir = Paths.get("src/main/java/com/xinyirun/scm/core/system/mapper");
+        java.util.List<String> bad = new java.util.ArrayList<>();
+        try (java.util.stream.Stream<Path> paths = Files.walk(dir)) {
+            for (Path file : paths.filter(f -> f.toString().endsWith(".java")).toList()) {
+                String text = Files.readString(file, StandardCharsets.UTF_8);
+                java.util.regex.Matcher matcher =
+                    java.util.regex.Pattern.compile("[A-Za-z0-9_]dict_type_code").matcher(text);
+                while (matcher.find()) {
+                    bad.add(file + " -> " + matcher.group());
+                }
+            }
+        }
+        assertEquals(java.util.List.of(), bad, "有列名被拼接成了别的标识符");
+    }
+
     private String annotationSql(Method m) {
         Select select = m.getAnnotation(Select.class);
         if (select != null) {

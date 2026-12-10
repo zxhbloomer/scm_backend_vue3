@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * <p>
@@ -87,4 +88,9 @@ public class SLogDataChangeMainClickHouseVo implements Serializable {
      * 分页条件
      */
     private PageCondition pageCondition;
+
+    /**
+     * 变更明细列表：每项对应一处字段变更，携带所属明细行的类型、单号、表名、修改人与时间
+     */
+    private List<SLogDataChangeDetailClickHouseVo> dataChangeList;
 }

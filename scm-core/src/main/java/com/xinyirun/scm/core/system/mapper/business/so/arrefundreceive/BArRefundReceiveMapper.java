@@ -39,9 +39,9 @@ public interface BArRefundReceiveMapper extends BaseMapper<BArReFundReceiveEntit
             b_ar_refund_receive tab1
             LEFT JOIN m_staff tab2 ON tab2.id = tab1.c_id
             LEFT JOIN m_staff tab3 ON tab3.id = tab1.u_id
-            LEFT JOIN s_dict_data tab4 ON tab4.CODE = 'b_ar_refund_receive_status'
+            LEFT JOIN s_dict_data tab4 ON tab4.dict_type_code = 'b_ar_refund_receive_status'
             AND tab4.dict_value = tab1.status
-            LEFT JOIN s_dict_data tab5 ON tab5.CODE = 'b_ar_refund_type'
+            LEFT JOIN s_dict_data tab5 ON tab5.dict_type_code = 'b_ar_refund_type'
             AND tab5.dict_value = tab1.type
             LEFT JOIN b_ar_refund tab6 ON tab6.id = tab1.ar_refund_id
             LEFT JOIN b_ar_refund_detail tab7 ON tab7.ar_refund_id = tab1.ar_refund_id
@@ -82,8 +82,8 @@ public interface BArRefundReceiveMapper extends BaseMapper<BArReFundReceiveEntit
         "  b_ar_refund_receive tab1 ",
         "  LEFT JOIN m_staff tab2 ON tab2.id = tab1.c_id ",
         "  LEFT JOIN m_staff tab3 ON tab3.id = tab1.u_id ",
-        "  LEFT JOIN s_dict_data tab4 ON tab4.CODE = 'b_ar_refund_receive_status' AND tab4.dict_value = tab1.status ",
-        "  LEFT JOIN s_dict_data tab5 ON tab5.CODE = 'b_ar_refund_type' AND tab5.dict_value = tab1.type ",
+        "  LEFT JOIN s_dict_data tab4 ON tab4.dict_type_code = 'b_ar_refund_receive_status' AND tab4.dict_value = tab1.status ",
+        "  LEFT JOIN s_dict_data tab5 ON tab5.dict_type_code = 'b_ar_refund_type' AND tab5.dict_value = tab1.type ",
         "  LEFT JOIN b_ar_refund tab6 ON tab6.id = tab1.ar_refund_id ",
         "  LEFT JOIN b_ar_refund_detail tab7 ON tab7.ar_refund_id = tab1.ar_refund_id ",
         "  LEFT JOIN m_bank_accounts tab8 ON tab8.id = tab7.bank_accounts_id ",
@@ -143,8 +143,8 @@ public interface BArRefundReceiveMapper extends BaseMapper<BArReFundReceiveEntit
             LEFT JOIN b_ar_refund_receive_detail tab3 ON tab1.id = tab3.ar_refund_receive_id
             LEFT JOIN m_staff tab4 ON tab4.id = tab1.c_id
             LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id
-            LEFT JOIN s_dict_data tab6 ON tab6.code = 'b_ar_refund_receive_status' AND tab6.dict_value = tab1.status
-            LEFT JOIN s_dict_data tab7 ON tab7.code = 'b_ar_refund_type' AND tab7.dict_value = tab1.type
+            LEFT JOIN s_dict_data tab6 ON tab6.dict_type_code = 'b_ar_refund_receive_status' AND tab6.dict_value = tab1.status
+            LEFT JOIN s_dict_data tab7 ON tab7.dict_type_code = 'b_ar_refund_type' AND tab7.dict_value = tab1.type
             LEFT JOIN m_bank_accounts tab9 ON tab3.bank_accounts_id = tab9.id
             LEFT JOIN m_bank_accounts_type tab10 ON tab9.id = tab10.bank_id
             LEFT JOIN b_ar_refund_receive_attach tab11 ON tab1.id = tab11.ar_refund_receive_id
@@ -171,8 +171,8 @@ public interface BArRefundReceiveMapper extends BaseMapper<BArReFundReceiveEntit
         "  b_ar_refund_receive tab1 ",
         "  LEFT JOIN m_staff tab2 ON tab2.id = tab1.c_id ",
         "  LEFT JOIN m_staff tab3 ON tab3.id = tab1.u_id ",
-        "  LEFT JOIN s_dict_data tab4 ON tab4.CODE = 'b_ar_refund_receive_status' AND tab4.dict_value = tab1.status ",
-        "  LEFT JOIN s_dict_data tab5 ON tab5.CODE = 'b_ar_refund_type' AND tab5.dict_value = tab1.type ",
+        "  LEFT JOIN s_dict_data tab4 ON tab4.dict_type_code = 'b_ar_refund_receive_status' AND tab4.dict_value = tab1.status ",
+        "  LEFT JOIN s_dict_data tab5 ON tab5.dict_type_code = 'b_ar_refund_type' AND tab5.dict_value = tab1.type ",
         "  LEFT JOIN b_ar_refund tab6 ON tab6.id = tab1.ar_refund_id ",
         "  LEFT JOIN b_ar_refund_detail tab7 ON tab7.ar_refund_id = tab1.ar_refund_id ",
         "  LEFT JOIN m_bank_accounts tab8 ON tab8.id = tab7.bank_accounts_id ",

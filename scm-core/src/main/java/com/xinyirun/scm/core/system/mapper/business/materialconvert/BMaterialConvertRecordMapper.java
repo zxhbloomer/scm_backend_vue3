@@ -39,7 +39,7 @@ public interface BMaterialConvertRecordMapper extends BaseMapper<BConvertRecordE
             +  "  	t.target_qty                                                                                       "
             +  "  FROM                                                                                                 "
             +  "    b_convert_record t                                                                                 "
-            +  "  LEFT JOIN s_dict_data t1 ON t1.`code` = '" + DictConstant.DICT_B_MATERIAL_CONVERT_TYPE +"' AND t1.dict_value = t.type"
+            +  "  LEFT JOIN s_dict_data t1 ON t1.dict_type_code = '" + DictConstant.DICT_B_MATERIAL_CONVERT_TYPE +"' AND t1.dict_value = t.type"
             +  "  LEFT JOIN m_warehouse t2 on t.warehouse_id = t2.id                                                   "
             +  "  LEFT JOIN m_owner t3 on t.owner_id = t3.id                                                           "
             +  "  WHERE true                                                                                           "

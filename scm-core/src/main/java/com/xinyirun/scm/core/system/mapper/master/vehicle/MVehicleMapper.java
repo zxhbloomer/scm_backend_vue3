@@ -32,8 +32,8 @@ public interface MVehicleMapper extends BaseMapper<MVehicleEntity> {
             + "  	       m_vehicle t                                                                                  "
             + "  LEFT JOIN m_staff t1 ON t.c_id = t1.id                                                                 "
             + "  LEFT JOIN m_staff t2 ON t.u_id = t2.id                                                                 "
-            + "  LEFT JOIN s_dict_data t3 ON t.no_color = t3.dict_value and t3.code='m_vehicle_no_color'                "
-            + "  LEFT JOIN s_dict_data t4 ON t.validate_status = t4.dict_value and t4.code='m_vehicle_validate_status'  "
+            + "  LEFT JOIN s_dict_data t3 ON t.no_color = t3.dict_value and t3.dict_type_code='m_vehicle_no_color'                "
+            + "  LEFT JOIN s_dict_data t4 ON t.validate_status = t4.dict_value and t4.dict_type_code='m_vehicle_validate_status'  "
 
             + "                                                                        "
             ;

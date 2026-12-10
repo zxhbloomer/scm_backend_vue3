@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.xinyirun.scm.bean.entity.sys.config.dict.SDictDataEntity;
 import com.xinyirun.scm.bean.entity.sys.config.dict.SDictTypeEntity;
+import com.xinyirun.scm.bean.entity.sys.syscode.SCodeEntity;
 import com.xinyirun.scm.bean.system.ao.result.CheckResultAo;
 import com.xinyirun.scm.bean.system.ao.result.InsertResultAo;
 import com.xinyirun.scm.bean.system.ao.result.UpdateResultAo;
@@ -21,6 +22,7 @@ import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeStatisticsVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeVo;
 import com.xinyirun.scm.bean.system.vo.sys.table.STableColumnConfigVo;
 import com.xinyirun.scm.bean.utils.security.SecurityUtil;
+import com.xinyirun.scm.common.constant.DictConstant;
 import com.xinyirun.scm.common.constant.SystemConstants;
 import com.xinyirun.scm.common.exception.system.BusinessException;
 import com.xinyirun.scm.common.exception.system.UpdateErrorException;
@@ -31,7 +33,9 @@ import com.xinyirun.scm.core.system.mapper.sys.config.dict.SDictTypeMapper;
 import com.xinyirun.scm.core.formula.CalcSortResolver;
 import com.xinyirun.scm.core.system.mapper.sys.table.STableColumnConfigMapper;
 import com.xinyirun.scm.core.system.service.sys.config.dict.ISDictTypeService;
+import com.xinyirun.scm.core.system.service.sys.platform.syscode.ISCodeService;
 import com.xinyirun.scm.core.system.serviceimpl.base.v1.BaseServiceImpl;
+import com.xinyirun.scm.core.system.serviceimpl.common.autocode.SDictDataAutoCodeServiceImpl;
 import com.xinyirun.scm.core.system.utils.mybatis.PageUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,6 +88,12 @@ public class SDictTypeServiceImpl extends BaseServiceImpl<SDictTypeMapper, SDict
 
     @Autowired
     private SDictDataMapper dictDataMapper;
+
+    @Autowired
+    private ISCodeService isCodeService;
+
+    @Autowired
+    private SDictDataAutoCodeServiceImpl sDictDataAutoCodeService;
 
     /**
      * 页面允许排序的字段。
@@ -463,6 +473,7 @@ public class SDictTypeServiceImpl extends BaseServiceImpl<SDictTypeMapper, SDict
         entity.setIs_del(vo.getIs_del() == null ? Boolean.FALSE : vo.getIs_del());
         // 插入逻辑保存
         int rows = mapper.insert(entity);
+        writeDictTypeCodeIntoCodeTable(entity.getCode());
         // 主键由数据库自增回填，子表按这个 id 挂上去
         saveItems(entity.getId(), entity.getCode(), vo.getDictDataList());
         vo.setId(entity.getId());
@@ -502,10 +513,28 @@ public class SDictTypeServiceImpl extends BaseServiceImpl<SDictTypeMapper, SDict
     }
 
     /**
-     * 逐行写键值明细：有 id 的行走更新，无 id 的行走新增；不物理删除，停用由 is_del 表达
+     * 把字典类型编码写进编码管理表里字典类型那一行
+     *
+     * 编码管理表的 code 一列存最新单号，这里复用那一行，方便在编码管理页面直接看到；
+     * 那一行必须在脚本里先建好，没有就说明环境没初始化，直接报错让用户去配。
+     */
+    private void writeDictTypeCodeIntoCodeTable(String dictTypeCode) {
+        List<SCodeEntity> rows = isCodeService.selectByType(DictConstant.DICT_SYS_CODE_TYPE_S_DICT_TYPE, null);
+        if (rows == null || rows.isEmpty()) {
+            throw new BusinessException("编码管理里没有字典类型的编码规则，请先在编码管理新增 s_dict_type 一行。");
+        }
+        // 编码管理表按 type 唯一，字典类型只有一行，取第一条即可
+        SCodeEntity row = rows.get(0);
+        row.setCode(dictTypeCode);
+        isCodeService.updateById(row);
+    }
+
+    /**
+     * 逐行写键值明细：有 id 的行走更新，无 id 的行走新增；新增行按编码规则取号写入 code；
+     * 更新行沿用库里已有单号；不物理删除，停用由 is_del 表达
      *
      * @param typeId 字典类型 id
-     * @param typeCode 字典类型编码，写进子表的 code 列
+     * @param typeCode 字典类型编码，写进子表的 dict_type_code 列
      * @param items 页面提交的键值明细，顺序即排序号
      */
     private void saveItems(Long typeId, String typeCode, List<SDictDataVo> items) {
@@ -515,20 +544,33 @@ public class SDictTypeServiceImpl extends BaseServiceImpl<SDictTypeMapper, SDict
         for (int i = 0; i < items.size(); i++) {
             SDictDataVo item = items.get(i);
             SDictDataEntity entity = (SDictDataEntity) BeanUtilsSupport.copyProperties(item, SDictDataEntity.class);
-            if (entity.getId() != null) {
-                // 行必须属于当前类型，避免把别处的行 id 提交过来改到别的字典上
-                SDictDataVo exists = dictDataMapper.selectId(entity.getId());
-                if (exists == null || !typeId.equals(exists.getDict_type_id())) {
-                    throw new BusinessException("键值明细与当前字典类型不匹配，请刷新后重试。");
-                }
+            // 后面新增与更新两个分支都要用这一行，所以放在 if 之前
+            SDictDataVo exists = entity.getId() == null ? null : dictDataMapper.selectId(entity.getId());
+            // 页面提交的行号要么在本字典下取得到，要么已经被删掉或换到别的字典，两种都让页面刷新
+            if (entity.getId() != null && (exists == null || !typeId.equals(exists.getDict_type_id()))) {
+                throw new BusinessException("键值明细与当前字典类型不匹配，请刷新后重试。");
             }
             // 同类型下键不能重复；停用的行也占位，所以查重不过滤 is_del
             List<SDictDataEntity> same = dictDataMapper.selectByDictValue(entity.getDict_value(), typeId, entity.getId());
             if (!same.isEmpty()) {
                 throw new BusinessException("键值「" + entity.getDict_value() + "」重复。");
             }
+            String itemCode;
+            if (exists == null) {
+                // 新增行取号；取号失败会抛异常，整笔回滚
+                SCodeEntity generated = sDictDataAutoCodeService.autoCode();
+                // 取号服务正常情况下取不到号会抛异常，这里防的是它哪天改成返回 null
+                if (generated == null || generated.getCode() == null) {
+                    throw new BusinessException("键值编码取号失败，请先在编码管理维护 s_dict_data 一行。");
+                }
+                itemCode = generated.getCode();
+            } else {
+                // 更新行不取新号，沿用库里已有单号
+                itemCode = exists.getCode();
+            }
             entity.setDict_type_id(typeId);
-            entity.setCode(typeCode);
+            entity.setDict_type_code(typeCode);
+            entity.setCode(itemCode);
             entity.setSort(i + 1);
             if (entity.getIs_del() == null) {
                 entity.setIs_del(Boolean.FALSE);

@@ -5,7 +5,6 @@ import com.xinyirun.scm.bean.system.ao.result.JsonResultAo;
 import com.xinyirun.scm.bean.system.result.utils.v1.ResultUtil;
 import com.xinyirun.scm.bean.system.vo.clickhouse.datachange.SLogDataChangeDetailClickHouseVo;
 import com.xinyirun.scm.bean.system.vo.clickhouse.datachange.SLogDataChangeMainClickHouseVo;
-import com.xinyirun.scm.bean.system.vo.clickhouse.datachange.SLogDataChangeOperateClickHouseVo;
 import com.xinyirun.scm.clickhouse.service.datachange.SLogDataChangeDetailClickHouseService;
 import com.xinyirun.scm.clickhouse.service.datachange.SLogDataChangeMainClickHouseService;
 import com.xinyirun.scm.common.annotations.SysLogAnnotion;
@@ -40,8 +39,8 @@ public class SDataChangeLogMainClickHouseController {
     @SysLogAnnotion("根据查询条件，获取数据变更日志数据表详情")
     @PostMapping("/get")
     @ResponseBody
-    public ResponseEntity<JsonResultAo<SLogDataChangeOperateClickHouseVo>> get(@RequestBody(required = false) SLogDataChangeDetailClickHouseVo searchCondition)  {
-        SLogDataChangeOperateClickHouseVo detail = logChangeMongoService.findMainByOrderCode(searchCondition.getOrder_code());
+    public ResponseEntity<JsonResultAo<SLogDataChangeMainClickHouseVo>> get(@RequestBody(required = false) SLogDataChangeDetailClickHouseVo searchCondition)  {
+        SLogDataChangeMainClickHouseVo detail = logChangeMongoService.findMainByOrderCode(searchCondition.getOrder_code());
         return ResponseEntity.ok().body(ResultUtil.OK(detail));
     }
 

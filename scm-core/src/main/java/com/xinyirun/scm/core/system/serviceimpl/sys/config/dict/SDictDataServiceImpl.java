@@ -100,6 +100,8 @@ public class SDictDataServiceImpl extends BaseServiceImpl<SDictDataMapper, SDict
     /**
      * 批量导入逻辑
      *
+     * 导入不取号，写入的键值行没有自己的编码，需要单号的场合待后续补齐。
+     *
      * @param entityList
      * @return
      */
@@ -281,9 +283,9 @@ public class SDictDataServiceImpl extends BaseServiceImpl<SDictDataMapper, SDict
     @CacheEvict(value = SystemConstants.CACHE_PC.CACHE_DICT_TYPE, allEntries=true)
     public void updateSortUp(SDictDataVo bean) {
         LambdaQueryWrapper<SDictDataEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(SDictDataEntity::getCode, bean.getDictTypeCode())
+        wrapper.eq(SDictDataEntity::getDict_type_code, bean.getDictTypeCode())
                 .orderBy(true, true, SDictDataEntity::getSort);
-        // 根据code 查询, 包括删除的
+        // 按字典编码查询，包含已删除的行
         List<SDictDataEntity> list = mapper.selectList(wrapper);
         int sourceIndex = 0;
         int targetIndex = 0;
@@ -323,9 +325,9 @@ public class SDictDataServiceImpl extends BaseServiceImpl<SDictDataMapper, SDict
     @CacheEvict(value = SystemConstants.CACHE_PC.CACHE_DICT_TYPE, allEntries=true)
     public void updateSortDown(SDictDataVo bean) {
         LambdaQueryWrapper<SDictDataEntity> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(SDictDataEntity::getCode, bean.getDictTypeCode())
+        wrapper.eq(SDictDataEntity::getDict_type_code, bean.getDictTypeCode())
                 .orderBy(true, true, SDictDataEntity::getSort);
-        // 根据code 查询, 包括删除的
+        // 按字典编码查询，包含已删除的行
         List<SDictDataEntity> list = mapper.selectList(wrapper);
         int sourceIndex = 0;
         int targetIndex = 0;
@@ -390,7 +392,11 @@ public class SDictDataServiceImpl extends BaseServiceImpl<SDictDataMapper, SDict
     }
 
     /**
-     * 根据code和dict_value获取字典数据表信息
+     * 根据字典编码和dict_value获取字典数据表信息
+     *
+     * 入参 bean 的 code 是字典编码（页面按字典编码查键值），不是键值行自己的流水号，
+     * 所以这里仍取 code，改由 Mapper 按 dict_type_code 列比较。
+     *
      * @param bean
      * @return
      */

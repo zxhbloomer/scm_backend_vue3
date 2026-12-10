@@ -78,13 +78,13 @@ public interface BPoOrderMapper extends BaseMapper<BPoOrderEntity> {    /**
             	    )) as detailListData,
             	    GROUP_CONCAT(t1.sku_name) as goods_name
             	     from b_po_order_detail t1 LEFT JOIN b_po_order_detail_total t2 ON t2.po_order_detail_id = t1.id GROUP BY t1.po_order_id) tab2 ON tab1.id = tab2.po_order_id
-            		LEFT JOIN s_dict_data  tab3 ON tab3.code = 'b_po_order_status' AND tab3.dict_value = tab1.status
-            		LEFT JOIN s_dict_data  tab4 ON tab4.code = 'b_po_order_delivery_type' AND tab4.dict_value = tab1.delivery_type
-            		LEFT JOIN s_dict_data  tab5 ON tab5.code = 'b_po_order_settle_type' AND tab5.dict_value = tab1.settle_type
-            		LEFT JOIN s_dict_data  tab6 ON tab6.code = 'b_po_order_bill_type' AND tab6.dict_value = tab1.bill_type
-            		LEFT JOIN s_dict_data  tab7 ON tab7.code = 'b_po_order_payment_type' AND tab7.dict_value = tab1.payment_type
+            		LEFT JOIN s_dict_data  tab3 ON tab3.dict_type_code = 'b_po_order_status' AND tab3.dict_value = tab1.status
+            		LEFT JOIN s_dict_data  tab4 ON tab4.dict_type_code = 'b_po_order_delivery_type' AND tab4.dict_value = tab1.delivery_type
+            		LEFT JOIN s_dict_data  tab5 ON tab5.dict_type_code = 'b_po_order_settle_type' AND tab5.dict_value = tab1.settle_type
+            		LEFT JOIN s_dict_data  tab6 ON tab6.dict_type_code = 'b_po_order_bill_type' AND tab6.dict_value = tab1.bill_type
+            		LEFT JOIN s_dict_data  tab7 ON tab7.dict_type_code = 'b_po_order_payment_type' AND tab7.dict_value = tab1.payment_type
                   LEFT JOIN b_po_contract tab11 on tab11.id = tab1.po_contract_id
-            		LEFT JOIN s_dict_data tab12 ON tab12.code = 'b_po_contract_type' AND tab12.dict_value = tab11.type
+            		LEFT JOIN s_dict_data tab12 ON tab12.dict_type_code = 'b_po_contract_type' AND tab12.dict_value = tab11.type
                   LEFT JOIN m_staff tab13 ON tab13.id = tab1.c_id
                   LEFT JOIN m_staff tab14 ON tab14.id = tab1.u_id
             		LEFT JOIN b_po_order_total tab16 ON tab16.po_order_id = tab1.id
@@ -204,13 +204,13 @@ public interface BPoOrderMapper extends BaseMapper<BPoOrderEntity> {    /**
             	    )) as detailListData,
             	    GROUP_CONCAT(t1.sku_name) as goods_name
             	     from b_po_order_detail t1 LEFT JOIN b_po_order_detail_total t2 ON t2.po_order_detail_id = t1.id GROUP BY t1.po_order_id) tab2 ON tab1.id = tab2.po_order_id
-            		LEFT JOIN s_dict_data  tab3 ON tab3.code = 'b_po_order_status' AND tab3.dict_value = tab1.status
-            		LEFT JOIN s_dict_data  tab4 ON tab4.code = 'b_po_order_delivery_type' AND tab4.dict_value = tab1.delivery_type
-            		LEFT JOIN s_dict_data  tab5 ON tab5.code = 'b_po_order_settle_type' AND tab5.dict_value = tab1.settle_type
-            		LEFT JOIN s_dict_data  tab6 ON tab6.code = 'b_po_order_bill_type' AND tab6.dict_value = tab1.bill_type
-            		LEFT JOIN s_dict_data  tab7 ON tab7.code = 'b_po_order_payment_type' AND tab7.dict_value = tab1.payment_type
+            		LEFT JOIN s_dict_data  tab3 ON tab3.dict_type_code = 'b_po_order_status' AND tab3.dict_value = tab1.status
+            		LEFT JOIN s_dict_data  tab4 ON tab4.dict_type_code = 'b_po_order_delivery_type' AND tab4.dict_value = tab1.delivery_type
+            		LEFT JOIN s_dict_data  tab5 ON tab5.dict_type_code = 'b_po_order_settle_type' AND tab5.dict_value = tab1.settle_type
+            		LEFT JOIN s_dict_data  tab6 ON tab6.dict_type_code = 'b_po_order_bill_type' AND tab6.dict_value = tab1.bill_type
+            		LEFT JOIN s_dict_data  tab7 ON tab7.dict_type_code = 'b_po_order_payment_type' AND tab7.dict_value = tab1.payment_type
                   LEFT JOIN b_po_contract tab11 on tab11.id = tab1.po_contract_id
-            		LEFT JOIN s_dict_data tab12 ON tab12.code = 'b_po_contract_type' AND tab12.dict_value = tab11.type
+            		LEFT JOIN s_dict_data tab12 ON tab12.dict_type_code = 'b_po_contract_type' AND tab12.dict_value = tab11.type
                   LEFT JOIN m_staff tab13 ON tab13.id = tab1.c_id
                   LEFT JOIN m_staff tab14 ON tab14.id = tab1.u_id
             		LEFT JOIN b_po_order_total tab16 ON tab16.po_order_id = tab1.id
@@ -330,14 +330,14 @@ public interface BPoOrderMapper extends BaseMapper<BPoOrderEntity> {    /**
             	    )) as detailListData,
             	    GROUP_CONCAT(t1.sku_name) as goods_name
             	     from b_po_order_detail t1 LEFT JOIN b_po_order_detail_total t2 ON t2.po_order_detail_id = t1.id GROUP BY t1.po_order_id) tab2 ON tab1.id = tab2.po_order_id
-            		LEFT JOIN s_dict_data  tab3 ON tab3.code = 'b_po_order_status' AND tab3.dict_value = tab1.status
-            		LEFT JOIN s_dict_data  tab4 ON tab4.code = 'b_po_order_delivery_type' AND tab4.dict_value = tab1.delivery_type
-            		LEFT JOIN s_dict_data  tab5 ON tab5.code = 'b_po_order_settle_type' AND tab5.dict_value = tab1.settle_type
-            		LEFT JOIN s_dict_data  tab6 ON tab6.code = 'b_po_order_bill_type' AND tab6.dict_value = tab1.bill_type
-            		LEFT JOIN s_dict_data  tab7 ON tab7.code = 'b_po_order_payment_type' AND tab7.dict_value = tab1.payment_type
+            		LEFT JOIN s_dict_data  tab3 ON tab3.dict_type_code = 'b_po_order_status' AND tab3.dict_value = tab1.status
+            		LEFT JOIN s_dict_data  tab4 ON tab4.dict_type_code = 'b_po_order_delivery_type' AND tab4.dict_value = tab1.delivery_type
+            		LEFT JOIN s_dict_data  tab5 ON tab5.dict_type_code = 'b_po_order_settle_type' AND tab5.dict_value = tab1.settle_type
+            		LEFT JOIN s_dict_data  tab6 ON tab6.dict_type_code = 'b_po_order_bill_type' AND tab6.dict_value = tab1.bill_type
+            		LEFT JOIN s_dict_data  tab7 ON tab7.dict_type_code = 'b_po_order_payment_type' AND tab7.dict_value = tab1.payment_type
             		LEFT JOIN b_po_order_attach tabb1 on tab1.id = tabb1.po_order_id
                   LEFT JOIN b_po_contract tab11 on tab11.id = tab1.po_contract_id
-            		LEFT JOIN s_dict_data tab12 ON tab12.code = 'b_po_contract_type' AND tab12.dict_value = tab11.type
+            		LEFT JOIN s_dict_data tab12 ON tab12.dict_type_code = 'b_po_contract_type' AND tab12.dict_value = tab11.type
                   LEFT JOIN m_staff tab13 ON tab13.id = tab1.c_id
                   LEFT JOIN m_staff tab14 ON tab14.id = tab1.u_id
             		LEFT JOIN b_po_order_total tab16 ON tab16.po_order_id = tab1.id
@@ -560,13 +560,13 @@ public interface BPoOrderMapper extends BaseMapper<BPoOrderEntity> {    /**
             	        'settle_can_qty_total', t2.settle_can_qty_total
             	    )) as detailListData
             	     from b_po_order_detail t1 LEFT JOIN b_po_order_detail_total t2 ON t2.po_order_detail_id = t1.id GROUP BY t1.po_order_id) tab2 ON tab1.id = tab2.po_order_id
-            		LEFT JOIN s_dict_data  tab3 ON tab3.code = 'b_po_order_status' AND tab3.dict_value = tab1.status
-            		LEFT JOIN s_dict_data  tab4 ON tab4.code = 'b_po_order_delivery_type' AND tab4.dict_value = tab1.delivery_type
-            		LEFT JOIN s_dict_data  tab5 ON tab5.code = 'b_po_order_settle_type' AND tab5.dict_value = tab1.settle_type
-            		LEFT JOIN s_dict_data  tab6 ON tab6.code = 'b_po_order_bill_type' AND tab6.dict_value = tab1.bill_type
-            		LEFT JOIN s_dict_data  tab7 ON tab7.code = 'b_po_order_payment_type' AND tab7.dict_value = tab1.payment_type
+            		LEFT JOIN s_dict_data  tab3 ON tab3.dict_type_code = 'b_po_order_status' AND tab3.dict_value = tab1.status
+            		LEFT JOIN s_dict_data  tab4 ON tab4.dict_type_code = 'b_po_order_delivery_type' AND tab4.dict_value = tab1.delivery_type
+            		LEFT JOIN s_dict_data  tab5 ON tab5.dict_type_code = 'b_po_order_settle_type' AND tab5.dict_value = tab1.settle_type
+            		LEFT JOIN s_dict_data  tab6 ON tab6.dict_type_code = 'b_po_order_bill_type' AND tab6.dict_value = tab1.bill_type
+            		LEFT JOIN s_dict_data  tab7 ON tab7.dict_type_code = 'b_po_order_payment_type' AND tab7.dict_value = tab1.payment_type
                   LEFT JOIN b_po_contract tab11 on tab11.id = tab1.po_contract_id
-            		LEFT JOIN s_dict_data tab12 ON tab12.code = 'b_po_contract_type' AND tab12.dict_value = tab11.type
+            		LEFT JOIN s_dict_data tab12 ON tab12.dict_type_code = 'b_po_contract_type' AND tab12.dict_value = tab11.type
                   LEFT JOIN m_staff tab13 ON tab13.id = tab1.c_id
                   LEFT JOIN m_staff tab14 ON tab14.id = tab1.u_id
             		WHERE TRUE
@@ -715,13 +715,13 @@ public interface BPoOrderMapper extends BaseMapper<BPoOrderEntity> {    /**
             	    )) as detailListData,
             	    GROUP_CONCAT(t1.sku_name) as goods_name
             	     from b_po_order_detail t1 LEFT JOIN b_po_order_detail_total t2 ON t2.po_order_detail_id = t1.id GROUP BY t1.po_order_id) tab2 ON tab1.id = tab2.po_order_id
-            		LEFT JOIN s_dict_data  tab3 ON tab3.code = 'b_po_order_status' AND tab3.dict_value = tab1.status
-            		LEFT JOIN s_dict_data  tab4 ON tab4.code = 'b_po_order_delivery_type' AND tab4.dict_value = tab1.delivery_type
-            		LEFT JOIN s_dict_data  tab5 ON tab5.code = 'b_po_order_settle_type' AND tab5.dict_value = tab1.settle_type
-            		LEFT JOIN s_dict_data  tab6 ON tab6.code = 'b_po_order_bill_type' AND tab6.dict_value = tab1.bill_type
-            		LEFT JOIN s_dict_data  tab7 ON tab7.code = 'b_po_order_payment_type' AND tab7.dict_value = tab1.payment_type
+            		LEFT JOIN s_dict_data  tab3 ON tab3.dict_type_code = 'b_po_order_status' AND tab3.dict_value = tab1.status
+            		LEFT JOIN s_dict_data  tab4 ON tab4.dict_type_code = 'b_po_order_delivery_type' AND tab4.dict_value = tab1.delivery_type
+            		LEFT JOIN s_dict_data  tab5 ON tab5.dict_type_code = 'b_po_order_settle_type' AND tab5.dict_value = tab1.settle_type
+            		LEFT JOIN s_dict_data  tab6 ON tab6.dict_type_code = 'b_po_order_bill_type' AND tab6.dict_value = tab1.bill_type
+            		LEFT JOIN s_dict_data  tab7 ON tab7.dict_type_code = 'b_po_order_payment_type' AND tab7.dict_value = tab1.payment_type
                   LEFT JOIN b_po_contract tab11 on tab11.id = tab1.po_contract_id
-            		LEFT JOIN s_dict_data tab12 ON tab12.code = 'b_po_contract_type' AND tab12.dict_value = tab11.type
+            		LEFT JOIN s_dict_data tab12 ON tab12.dict_type_code = 'b_po_contract_type' AND tab12.dict_value = tab11.type
                   LEFT JOIN m_staff tab13 ON tab13.id = tab1.c_id
                   LEFT JOIN m_staff tab14 ON tab14.id = tab1.u_id
             		LEFT JOIN b_po_order_total tab16 ON tab16.po_order_id = tab1.id
@@ -919,13 +919,13 @@ public interface BPoOrderMapper extends BaseMapper<BPoOrderEntity> {    /**
             	    )) as detailListData,
             	    GROUP_CONCAT(t1.sku_name) as goods_name
             	     from b_po_order_detail t1 LEFT JOIN b_po_order_detail_total t2 ON t2.po_order_detail_id = t1.id GROUP BY t1.po_order_id) tab2 ON tab1.id = tab2.po_order_id
-            		LEFT JOIN s_dict_data  tab3 ON tab3.code = 'b_po_order_status' AND tab3.dict_value = tab1.status
-            		LEFT JOIN s_dict_data  tab4 ON tab4.code = 'b_po_order_delivery_type' AND tab4.dict_value = tab1.delivery_type
-            		LEFT JOIN s_dict_data  tab5 ON tab5.code = 'b_po_order_settle_type' AND tab5.dict_value = tab1.settle_type
-            		LEFT JOIN s_dict_data  tab6 ON tab6.code = 'b_po_order_bill_type' AND tab6.dict_value = tab1.bill_type
-            		LEFT JOIN s_dict_data  tab7 ON tab7.code = 'b_po_order_payment_type' AND tab7.dict_value = tab1.payment_type
+            		LEFT JOIN s_dict_data  tab3 ON tab3.dict_type_code = 'b_po_order_status' AND tab3.dict_value = tab1.status
+            		LEFT JOIN s_dict_data  tab4 ON tab4.dict_type_code = 'b_po_order_delivery_type' AND tab4.dict_value = tab1.delivery_type
+            		LEFT JOIN s_dict_data  tab5 ON tab5.dict_type_code = 'b_po_order_settle_type' AND tab5.dict_value = tab1.settle_type
+            		LEFT JOIN s_dict_data  tab6 ON tab6.dict_type_code = 'b_po_order_bill_type' AND tab6.dict_value = tab1.bill_type
+            		LEFT JOIN s_dict_data  tab7 ON tab7.dict_type_code = 'b_po_order_payment_type' AND tab7.dict_value = tab1.payment_type
                   LEFT JOIN b_po_contract tab11 on tab11.id = tab1.po_contract_id
-            		LEFT JOIN s_dict_data tab12 ON tab12.code = 'b_po_contract_type' AND tab12.dict_value = tab11.type
+            		LEFT JOIN s_dict_data tab12 ON tab12.dict_type_code = 'b_po_contract_type' AND tab12.dict_value = tab11.type
                   LEFT JOIN m_staff tab13 ON tab13.id = tab1.c_id
                   LEFT JOIN m_staff tab14 ON tab14.id = tab1.u_id
             		LEFT JOIN b_po_order_total tab16 ON tab16.po_order_id = tab1.id

@@ -5,14 +5,12 @@ import com.alibaba.fastjson2.JSONObject;
 import com.alibaba.fastjson2.JSONWriter;
 import com.baomidou.mybatisplus.core.toolkit.Constants;
 import com.xinyirun.scm.bean.entity.sys.config.dict.SDictDataEntity;
-import com.xinyirun.scm.bean.entity.sys.config.dict.SDictTypeEntity;
 import com.xinyirun.scm.bean.system.vo.clickhouse.log.SLogDataChangeDetailVo;
 import com.xinyirun.scm.bean.system.vo.master.user.MStaffVo;
 import com.xinyirun.scm.bean.system.vo.sys.log.datachange.SDataChangeLogDetailVo;
 import com.xinyirun.scm.bean.utils.annotation.AnnotationUtil;
 import com.xinyirun.scm.core.system.mapper.master.user.MStaffMapper;
 import com.xinyirun.scm.core.system.mapper.sys.config.dict.SDictDataMapper;
-import com.xinyirun.scm.core.system.mapper.sys.config.dict.SDictTypeMapper;
 import com.xinyirun.scm.core.system.service.log.datachange.IDataChangeStrategyService;
 import com.xinyirun.scm.core.system.serviceimpl.log.datachange.LogChangeBaseServiceImpl;
 import org.apache.ibatis.binding.MapperMethod;
@@ -27,8 +25,8 @@ import java.util.Objects;
  * 字典数据表的变更记录。
  *
  * 字典数据是挂在某个字典类型下面的键值条目。维护页面上用户增删改的是条目，
- * 但事后想追查的是"某个字典类型的条目被谁改过"，所以这里的单号不用条目自己的编码，
- * 而是取所属字典类型的编码，与字典类型表的记录排在同一串单号下，方便连起来看。
+ * 事后追查时按单号就能定位到具体这一条：单号取条目本行的编码，
+ * 该编码由编码管理表按 s_dict_data 逐行取号，一行一个，不需再回查所属字典类型。
  *
  * 本类由 MyBatis 拦截器按实体注解反射调用，取值的四条路径与新增、修改、删除对应。
  */
@@ -43,10 +41,6 @@ public class DataChangeStrategySDictDataEntityServiceImpl
     /** 按主键回查条目旧值，修改前的内容与删除前的内容只能从这里拿 */
     @Autowired
     SDictDataMapper dictDataMapper;
-
-    /** 按所属类型主键查字典类型编码，用于填单号 */
-    @Autowired
-    SDictTypeMapper dictTypeMapper;
 
     /**
      * 新增字典数据。
@@ -156,7 +150,7 @@ public class DataChangeStrategySDictDataEntityServiceImpl
      *
      * 四条写入路径共用同一份组装逻辑，保证同一次修改在页面上的展示方式一致。
      * 各字段的用途：
-     * 单号：所属字典类型的编码，页面上按它搜索某个字典类型下的全部变更；
+     * 单号：条目本行的编码，由编码管理表逐行取号，页面上按它定位这一条变更；
      * 结果内容：整行字段的 JSON，页面据此并列显示改前与改后；
      * 结果类型：实体类名，消费端靠它把 JSON 还原成对象才能逐字段比较；
      * 列清单：从实体注解读出列名与中文名的对应关系，中文名改注解即可同步；
@@ -165,7 +159,7 @@ public class DataChangeStrategySDictDataEntityServiceImpl
      */
     private SDataChangeLogDetailVo buildDetailVo(SDictDataEntity entity) {
         SDataChangeLogDetailVo vo = new SDataChangeLogDetailVo();
-        vo.setOrder_code(readOwnerTypeCode(entity.getDict_type_id()));
+        vo.setOrder_code(entity.getCode());
         vo.setClass_name(this.getClass().getCanonicalName());
         vo.setResult(JSON.toJSONString(entity, JSONWriter.Feature.LargeObject));
         vo.setResult_bean_name(entity.getClass().getCanonicalName());
@@ -183,28 +177,14 @@ public class DataChangeStrategySDictDataEntityServiceImpl
         return vo;
     }
 
-    /**
-     * 取条目所属字典类型的编码。
-     *
-     * 条目本身也有编码，但同一个编码在不同字典类型下可能重复，
-     * 只有配上所属类型的编码才能唯一确定是哪个字典。类型被删或主键为空时返回空，不抛异常。
-     */
-    private String readOwnerTypeCode(Long dictTypeId) {
-        if (dictTypeId == null) {
-            return null;
-        }
-        SDictTypeEntity type = dictTypeMapper.selectById(dictTypeId);
-        return type == null ? null : type.getCode();
-    }
-
-    /** 按条目主键取单号，接口要求实现；当前系统没有调用方 */
+    /** 按条目主键取单号，接口要求实现；单号即本行编码。LogChangeMongoServiceImpl 反射调用本方法（:243、:273-277） */
     @Override
     public String getOrderCode(Integer id) {
         if (id == null) {
             return null;
         }
         SDictDataEntity entity = dictDataMapper.selectById(id.longValue());
-        return entity == null ? null : readOwnerTypeCode(entity.getDict_type_id());
+        return entity == null ? null : entity.getCode();
     }
 
     /** 创建时间字段的展示。时间列不走注解里的扩展名，因此单独提供 */

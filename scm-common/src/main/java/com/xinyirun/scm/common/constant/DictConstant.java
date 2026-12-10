@@ -1236,6 +1236,12 @@ public class DictConstant {
     /** 审批流程模板 */
     public static final String DICT_SYS_CODE_TYPE_BPM_PROCESS_TEMPLATES = "bpm_process_templates";
 
+    /** 字典类型编码：编码管理表中的字典类型行标识，新增字典类型时把页面编码写入该行的 code */
+    public static final String DICT_SYS_CODE_TYPE_S_DICT_TYPE = "s_dict_type";
+
+    /** 字典键值编码：编码管理表中的字典键值行标识，字典键值编码以该行为流水基准逐行取号 */
+    public static final String DICT_SYS_CODE_TYPE_S_DICT_DATA = "s_dict_data";
+
     /** 流程实例状态 审批类型  0=处理中 1=同意 2=委派 3=委派人完成 4=拒绝 5=转办 6=退回 7=加密 8=查到签上的人 9=减签 10=评论 11=已取消 */
     public static final String DICT_SYS_CODE_BPM_APPROVE_TYPE = "bpm_approve_type";
     public static final String DICT_SYS_CODE_BPM_APPROVE_ZERO = "0";

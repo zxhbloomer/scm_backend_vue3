@@ -69,7 +69,7 @@ public interface BPoCargoRightTransferMapper extends BaseMapper<BPoCargoRightTra
                 'production_date', production_date,
                 'expiry_date', expiry_date )) as detailListData
                  from b_po_cargo_right_transfer_detail GROUP BY cargo_right_transfer_id) tab2 ON tab1.id = tab2.cargo_right_transfer_id
-            	LEFT JOIN s_dict_data  tab3 ON tab3.code = 'b_po_cargo_right_transfer_status' AND tab3.dict_value = tab1.status
+            	LEFT JOIN s_dict_data  tab3 ON tab3.dict_type_code = 'b_po_cargo_right_transfer_status' AND tab3.dict_value = tab1.status
               LEFT JOIN m_staff tab4 ON tab4.id = tab1.c_id
               LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id
               LEFT JOIN b_po_order tab6 ON tab6.id = tab1.po_order_id
@@ -155,7 +155,7 @@ public interface BPoCargoRightTransferMapper extends BaseMapper<BPoCargoRightTra
                 'production_date', production_date,
                 'expiry_date', expiry_date )) as detailListData
                  from b_po_cargo_right_transfer_detail GROUP BY cargo_right_transfer_id) tab2 ON tab1.id = tab2.cargo_right_transfer_id
-            	LEFT JOIN s_dict_data  tab3 ON tab3.code = 'b_po_cargo_right_transfer_status' AND tab3.dict_value = tab1.status
+            	LEFT JOIN s_dict_data  tab3 ON tab3.dict_type_code = 'b_po_cargo_right_transfer_status' AND tab3.dict_value = tab1.status
               LEFT JOIN m_staff tab4 ON tab4.id = tab1.c_id
               LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id
               LEFT JOIN b_po_order tab6 ON tab6.id = tab1.po_order_id
@@ -280,7 +280,7 @@ public interface BPoCargoRightTransferMapper extends BaseMapper<BPoCargoRightTra
                 'production_date', production_date,
                 'expiry_date', expiry_date )) as detailListData
                  from b_po_cargo_right_transfer_detail GROUP BY cargo_right_transfer_id) tab2 ON tab1.id = tab2.cargo_right_transfer_id
-            	LEFT JOIN s_dict_data  tab3 ON tab3.code = 'b_po_cargo_right_transfer_status' AND tab3.dict_value = tab1.status
+            	LEFT JOIN s_dict_data  tab3 ON tab3.dict_type_code = 'b_po_cargo_right_transfer_status' AND tab3.dict_value = tab1.status
               LEFT JOIN m_staff tab4 ON tab4.id = tab1.c_id
               LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id
               LEFT JOIN b_po_order tab6 ON tab6.id = tab1.po_order_id

@@ -10,6 +10,7 @@ import com.xinyirun.scm.bean.system.ao.result.UpdateResultAo;
 import com.xinyirun.scm.bean.system.result.utils.v1.ResultUtil;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictDataExportVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictDataVo;
+import com.xinyirun.scm.common.annotations.DataChangeOperateAnnotation;
 import com.xinyirun.scm.common.annotations.RepeatSubmitAnnotion;
 import com.xinyirun.scm.common.annotations.SysLogAnnotion;
 import com.xinyirun.scm.common.annotations.SysLogAppAnnotion;
@@ -64,6 +65,7 @@ public class DictDataController extends SystemBaseController {
     }
 
     @SysLogAnnotion("字典数据表数据更新保存")
+    @DataChangeOperateAnnotation(page_name = "字典数据页面", value = "编辑字典数据")
     // @ApiOperation(value = "根据参数id，获取字典数据表信息")
     @PostMapping("/save")
     @ResponseBody
@@ -77,6 +79,7 @@ public class DictDataController extends SystemBaseController {
     }
 
     @SysLogAnnotion("字典数据表数据新增保存")
+    @DataChangeOperateAnnotation(page_name = "字典数据页面", value = "新增字典数据")
     // @ApiOperation(value = "根据参数id，获取字典数据表信息")
     @PostMapping("/insert")
     @ResponseBody
@@ -108,6 +111,7 @@ public class DictDataController extends SystemBaseController {
     }
 
     @SysLogAnnotion("字典数据表数据逻辑删除复原")
+    @DataChangeOperateAnnotation(page_name = "字典数据页面", value = "删除字典数据")
     // @ApiOperation(value = "根据参数id，逻辑删除复原数据")
     @PostMapping("/delete")
     @ResponseBody
@@ -118,6 +122,7 @@ public class DictDataController extends SystemBaseController {
     }
 
     @SysLogAnnotion("字典数据表排序后保存")
+    @DataChangeOperateAnnotation(page_name = "字典数据页面", value = "批量保存字典数据")
     // @ApiOperation(value = "list数据的保存")
     @PostMapping("/save_list")
     @ResponseBody
@@ -131,6 +136,7 @@ public class DictDataController extends SystemBaseController {
     }
 
     @SysLogAnnotion("字典排序, 上移")
+    @DataChangeOperateAnnotation(page_name = "字典数据页面", value = "字典数据上移排序")
     @PostMapping("/update_sort_up")
     @ResponseBody
     @RepeatSubmitAnnotion
@@ -140,6 +146,7 @@ public class DictDataController extends SystemBaseController {
     }
 
     @SysLogAnnotion("字典排序, 下移")
+    @DataChangeOperateAnnotation(page_name = "字典数据页面", value = "字典数据下移排序")
     @PostMapping("/update_sort_down")
     @ResponseBody
     @RepeatSubmitAnnotion

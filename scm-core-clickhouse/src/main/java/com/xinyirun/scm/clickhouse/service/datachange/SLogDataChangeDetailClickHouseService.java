@@ -5,10 +5,12 @@ import com.alibaba.fastjson2.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.xinyirun.scm.bean.system.vo.clickhouse.datachange.SLogDataChangeDetailClickHouseVo;
 import com.xinyirun.scm.bean.system.vo.clickhouse.datachange.SLogDataChangeDetailOldNewVo;
+import com.xinyirun.scm.bean.system.vo.clickhouse.datachange.SLogDataChangeMainClickHouseVo;
 import com.xinyirun.scm.bean.system.vo.clickhouse.datachange.SLogDataChangeOperateClickHouseVo;
 import com.xinyirun.scm.clickhouse.entity.datachange.SLogDataChangeDetailClickHouseEntity;
 import com.xinyirun.scm.clickhouse.exception.ClickHouseException;
 import com.xinyirun.scm.clickhouse.repository.datachange.SLogDataChangeDetailClickHouseRepository;
+import com.xinyirun.scm.clickhouse.repository.datachange.SLogDataChangeMainClickHouseRepository;
 import com.xinyirun.scm.common.utils.datasource.DataSourceHelper;
 import com.xinyirun.scm.bean.system.vo.clickhouse.log.SLogDataChangeDetailVo;
 import com.xinyirun.scm.bean.system.vo.sys.log.datachange.SDataChangeLogDetailVo;
@@ -45,8 +47,13 @@ public class SLogDataChangeDetailClickHouseService {
 
     private final SLogDataChangeDetailClickHouseRepository sLogDataChangeDetailRepository;
 
-    public SLogDataChangeDetailClickHouseService(SLogDataChangeDetailClickHouseRepository sLogDataChangeDetailRepository) {
+    private final SLogDataChangeMainClickHouseRepository sLogDataChangeMainRepository;
+
+    public SLogDataChangeDetailClickHouseService(
+            SLogDataChangeDetailClickHouseRepository sLogDataChangeDetailRepository,
+            SLogDataChangeMainClickHouseRepository sLogDataChangeMainRepository) {
         this.sLogDataChangeDetailRepository = sLogDataChangeDetailRepository;
+        this.sLogDataChangeMainRepository = sLogDataChangeMainRepository;
     }
 
     // ==================== 插入操作 ====================
@@ -106,61 +113,53 @@ public class SLogDataChangeDetailClickHouseService {
     // ==================== 查询操作 ====================
 
     /**
-     * 根据订单编码查询数据变更记录及其详情
-     * 严格按照MongoDB版本的逻辑实现，使用Stream API处理详情展开
+     * 根据订单编码查询数据变更主记录及其明细
+     *
+     * 主记录提供单号、名称、修改人、最后更新时间等基本信息；明细按 details 展开成字段级记录，
+     * 每条记录携带所属明细行的类型、单号、表名与时间，供详情页的基本信息与操作记录同时使用。
      *
      * @param order_code 订单编码
-     * @return 数据变更操作记录及其详情的VO对象
+     * @returns 主记录基本信息与展开后的明细列表；单号查不到时返回空对象
      */
-    public SLogDataChangeOperateClickHouseVo findMainByOrderCode(String order_code) {
+    public SLogDataChangeMainClickHouseVo findMainByOrderCode(String order_code) {
         try {
-            // 1. 获取租户代码用于数据隔离
             String tenantCode = DataSourceHelper.getCurrentDataSourceName();
-            
-            // 2. 查询所有相关记录（对应MongoDB中的主记录+详情记录查询）
-            List<SLogDataChangeDetailClickHouseVo> changeEntities = 
-                sLogDataChangeDetailRepository.findByOrderCode(order_code, tenantCode);
-            
-            // 如果记录不存在，返回空对象
-            if (changeEntities == null || changeEntities.isEmpty()) {
-                log.debug("未找到订单编码对应的记录: {}", order_code);
-                return new SLogDataChangeOperateClickHouseVo();
+
+            // 1. 主记录：单号唯一，取分页查询结果的第一条回填基本信息
+            SLogDataChangeMainClickHouseVo mainVo = new SLogDataChangeMainClickHouseVo();
+            SLogDataChangeMainClickHouseVo mainCondition = new SLogDataChangeMainClickHouseVo();
+            mainCondition.setOrder_code(order_code);
+            mainCondition.setTenant_code(tenantCode);
+            IPage<SLogDataChangeMainClickHouseVo> mainPage =
+                sLogDataChangeMainRepository.selectPageWithParams(mainCondition);
+            if (!mainPage.getRecords().isEmpty()) {
+                BeanUtilsSupport.copyProperties(mainPage.getRecords().get(0), mainVo);
+            } else {
+                log.debug("未找到订单编码对应的主记录: {}", order_code);
             }
-            
-            // 3. 创建返回VO对象
-            SLogDataChangeOperateClickHouseVo operateVo = new SLogDataChangeOperateClickHouseVo();
-            
-            // 4. 处理查询结果 - 严格按照MongoDB版本的Stream API逻辑（行162-183）
-            List<SLogDataChangeDetailOldNewVo> changeVoList = changeEntities.stream()
-                .flatMap(entity -> {
-                    // 获取ClickHouse中已解析的details列表（Repository层已完成JSON解析）
-                    List<SLogDataChangeDetailOldNewVo> details = entity.getDetails() != null ? entity.getDetails() : new ArrayList<>();
-                    
-                    // 为每个详情创建一个变更VO对象
-                    return details.stream().map(detail -> {
-                        SLogDataChangeDetailOldNewVo changeVo = new SLogDataChangeDetailOldNewVo();
-                        // 复制ClickHouse实体的基本属性到changeVo
-                        BeanUtilsSupport.copyProperties(entity, changeVo);
-                        
-                        // 设置详情属性
-                        changeVo.setClm_name(detail.getClm_name());
-                        changeVo.setClm_label(detail.getClm_label());
-                        changeVo.setOld_value(detail.getOld_value());
-                        changeVo.setNew_value(detail.getNew_value());
-                        
-                        return changeVo;
-                    });
-                })
-                .collect(Collectors.toList());
-            
-            // 5. 设置变更列表并返回结果
-            operateVo.setOldNewdetails(changeVoList);
-            
-            log.debug("根据订单编码查询数据变更记录成功: order_code={}, 记录数={}", 
-                     order_code, changeVoList.size());
-            
-            return operateVo;
-            
+
+            // 2. 明细：一行明细按其 details 展开成多条字段级记录
+            List<SLogDataChangeDetailClickHouseVo> changeRows = new ArrayList<>();
+            List<SLogDataChangeDetailClickHouseVo> changeEntities =
+                sLogDataChangeDetailRepository.findByOrderCode(order_code, tenantCode);
+            for (SLogDataChangeDetailClickHouseVo entity : changeEntities) {
+                List<SLogDataChangeDetailOldNewVo> details =
+                    entity.getDetails() != null ? entity.getDetails() : new ArrayList<>();
+                for (SLogDataChangeDetailOldNewVo detail : details) {
+                    SLogDataChangeDetailClickHouseVo row = new SLogDataChangeDetailClickHouseVo();
+                    BeanUtilsSupport.copyProperties(entity, row);
+                    row.setClm_name(detail.getClm_name());
+                    row.setClm_label(detail.getClm_label());
+                    row.setOld_value(detail.getOld_value());
+                    row.setNew_value(detail.getNew_value());
+                    changeRows.add(row);
+                }
+            }
+            mainVo.setDataChangeList(changeRows);
+
+            log.debug("根据订单编码查询数据变更记录成功: order_code={}, 明细记录数={}", order_code, changeRows.size());
+            return mainVo;
+
         } catch (Exception e) {
             log.error("根据订单编码查询数据变更记录失败: order_code={}", order_code, e);
             throw new ClickHouseException("根据订单编码查询数据变更记录失败", e);

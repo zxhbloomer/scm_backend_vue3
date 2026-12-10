@@ -15,6 +15,7 @@ import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeSettingVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeStatisticsVo;
 import com.xinyirun.scm.bean.system.vo.sys.config.dict.SDictTypeVo;
 import com.xinyirun.scm.bean.system.vo.sys.rbac.role.SRoleVo;
+import com.xinyirun.scm.common.annotations.DataChangeOperateAnnotation;
 import com.xinyirun.scm.common.annotations.RepeatSubmitAnnotion;
 import com.xinyirun.scm.common.annotations.SysLogAnnotion;
 import com.xinyirun.scm.common.enums.ResultEnum;
@@ -151,6 +152,7 @@ public class DictTypeController extends SystemBaseController {
     }
 
     @SysLogAnnotion("字典主表数据更新保存")
+    @DataChangeOperateAnnotation(page_name = "字典类型维护页面", value = "编辑字典类型")
     // @ApiOperation(value = "根据参数id，获取字典主表信息")
     @PostMapping("/save")
     @ResponseBody
@@ -166,6 +168,7 @@ public class DictTypeController extends SystemBaseController {
     }
 
     @SysLogAnnotion("字典主表数据新增保存")
+    @DataChangeOperateAnnotation(page_name = "字典类型维护页面", value = "新增字典类型")
     // @ApiOperation(value = "根据参数id，获取字典主表信息")
     @PostMapping("/insert")
     @ResponseBody
@@ -198,6 +201,7 @@ public class DictTypeController extends SystemBaseController {
     }
 
     @SysLogAnnotion("字典主表数据逻辑删除复原")
+    @DataChangeOperateAnnotation(page_name = "字典类型维护页面", value = "删除字典类型")
     // @ApiOperation(value = "根据参数id，逻辑删除复原数据")
     @PostMapping("/delete")
     @ResponseBody
@@ -208,6 +212,7 @@ public class DictTypeController extends SystemBaseController {
     }
 
     @SysLogAnnotion("字典类型数据导入")
+    @DataChangeOperateAnnotation(page_name = "字典类型维护页面", value = "导入字典类型")
     // @ApiOperation(value = "字典类型数据模板导入")
     @PostMapping("/import")
     public ResponseEntity<JsonResultAo<Object>> importData(@RequestBody(required = false) SDictTypeVo uploadData,

@@ -492,7 +492,7 @@ public interface LogisticsLargeScreenMapper {
             + "  	t2.label status_name                                                                                "
             + "  FROM b_monitor t                                                                                       "
             + "  LEFT JOIN m_vehicle t1 ON t.vehicle_id = t1.id                                                         "
-            + "  LEFT JOIN s_dict_data t2 ON t.`status` = t2.dict_value AND t2.`code` = 'b_monitor_status'              "
+            + "  LEFT JOIN s_dict_data t2 ON t.`status` = t2.dict_value AND t2.dict_type_code = 'b_monitor_status'              "
             + "  ,(select @row_num:=0) t3                                                                               "
             + "  WHERE t.`status` IN (                                                                                  "
             + "  '"+ DictConstant.DICT_B_MONITOR_STATUS_ZERO +"', '"+ DictConstant.DICT_B_MONITOR_STATUS_ONE +"',       "

@@ -57,8 +57,8 @@ public interface BOutMapper extends BaseMapper<BOutEntity> {
             	LEFT JOIN m_goods_spec t6 ON t6.id = tab1.sku_id
             	LEFT JOIN m_goods_spec t7 ON t7.code = tab1.sku_code
             	LEFT JOIN m_unit t8 ON t8.id = tab1.unit_id
-            	LEFT JOIN s_dict_data tab3 ON tab3.code = 'b_out_status' AND tab3.dict_value = tab1.status
-            	LEFT JOIN s_dict_data tab4 ON tab4.code = 'b_out_type' AND tab4.dict_value = tab1.type
+            	LEFT JOIN s_dict_data tab3 ON tab3.dict_type_code = 'b_out_status' AND tab3.dict_value = tab1.status
+            	LEFT JOIN s_dict_data tab4 ON tab4.dict_type_code = 'b_out_type' AND tab4.dict_value = tab1.type
               LEFT JOIN m_staff tab13 ON tab13.id = tab1.c_id
               LEFT JOIN m_staff tab14 ON tab14.id = tab1.u_id
               LEFT JOIN b_out_plan_detail tab16 ON tab16.id = tab1.out_plan_detail_id
@@ -147,16 +147,16 @@ public interface BOutMapper extends BaseMapper<BOutEntity> {
             	LEFT JOIN m_goods_spec t6 ON t6.id = tab1.sku_id
             	LEFT JOIN m_goods_spec t7 ON t7.code = tab1.sku_code
             	LEFT JOIN m_unit t8 ON t8.id = tab1.unit_id
-            	LEFT JOIN s_dict_data tab3 ON tab3.code = 'b_out_status' AND tab3.dict_value = tab1.status
-            	LEFT JOIN s_dict_data tab4 ON tab4.code = 'b_out_type' AND tab4.dict_value = tab1.type
+            	LEFT JOIN s_dict_data tab3 ON tab3.dict_type_code = 'b_out_status' AND tab3.dict_value = tab1.status
+            	LEFT JOIN s_dict_data tab4 ON tab4.dict_type_code = 'b_out_type' AND tab4.dict_value = tab1.type
             	LEFT JOIN b_out_attach tab5 ON tab5.out_id = tab1.id
             	LEFT JOIN b_so_contract tab15 ON tab15.id = tab1.contract_id
-            	LEFT JOIN s_dict_data tab16 ON tab16.code = 'b_so_contract_type' AND tab16.dict_value = tab15.type
-            	LEFT JOIN s_dict_data tab17 ON tab17.code = 'b_so_contract_payment_type' AND tab17.dict_value = tab15.payment_type
-            	LEFT JOIN s_dict_data tab18 ON tab18.code = 'b_so_contract_settle_type' AND tab18.dict_value = tab15.settle_type
+            	LEFT JOIN s_dict_data tab16 ON tab16.dict_type_code = 'b_so_contract_type' AND tab16.dict_value = tab15.type
+            	LEFT JOIN s_dict_data tab17 ON tab17.dict_type_code = 'b_so_contract_payment_type' AND tab17.dict_value = tab15.payment_type
+            	LEFT JOIN s_dict_data tab18 ON tab18.dict_type_code = 'b_so_contract_settle_type' AND tab18.dict_value = tab15.settle_type
             	LEFT JOIN b_so_order tab19 ON tab19.id = tab1.order_id
-            	LEFT JOIN s_dict_data tab20 ON tab20.code = 'b_so_order_status' AND tab20.dict_value = tab19.status
-            	LEFT JOIN s_dict_data tab21 ON tab21.code = 'b_so_order_delivery_type' AND tab21.dict_value = tab19.delivery_type
+            	LEFT JOIN s_dict_data tab20 ON tab20.dict_type_code = 'b_so_order_status' AND tab20.dict_value = tab19.status
+            	LEFT JOIN s_dict_data tab21 ON tab21.dict_type_code = 'b_so_order_delivery_type' AND tab21.dict_value = tab19.delivery_type
               LEFT JOIN m_staff tab13 ON tab13.id = tab1.c_id
               LEFT JOIN m_staff tab14 ON tab14.id = tab1.u_id
               LEFT JOIN b_out_plan_detail tab23 ON tab23.id = tab1.out_plan_detail_id
@@ -199,8 +199,8 @@ public interface BOutMapper extends BaseMapper<BOutEntity> {
             	LEFT JOIN m_goods_spec t6 ON t6.id = tab1.sku_id
             	LEFT JOIN m_goods_spec t7 ON t7.code = tab1.sku_code
             	LEFT JOIN m_unit t8 ON t8.id = tab1.unit_id
-            	LEFT JOIN s_dict_data tab3 ON tab3.code = 'b_out_status' AND tab3.dict_value = tab1.status
-            	LEFT JOIN s_dict_data tab4 ON tab4.code = 'b_out_type' AND tab4.dict_value = tab1.type
+            	LEFT JOIN s_dict_data tab3 ON tab3.dict_type_code = 'b_out_status' AND tab3.dict_value = tab1.status
+            	LEFT JOIN s_dict_data tab4 ON tab4.dict_type_code = 'b_out_type' AND tab4.dict_value = tab1.type
               LEFT JOIN m_staff tab13 ON tab13.id = tab1.c_id
               LEFT JOIN m_staff tab14 ON tab14.id = tab1.u_id
               LEFT JOIN b_out_plan_detail tab16 ON tab16.id = tab1.out_plan_detail_id
@@ -255,8 +255,8 @@ public interface BOutMapper extends BaseMapper<BOutEntity> {
             	LEFT JOIN m_goods_spec t6 ON t6.id = tab1.sku_id
             	LEFT JOIN m_goods_spec t7 ON t7.code = tab1.sku_code
             	LEFT JOIN m_unit t8 ON t8.id = tab1.unit_id
-            	LEFT JOIN s_dict_data tab3 ON tab3.code = 'b_out_status' AND tab3.dict_value = tab1.status
-            	LEFT JOIN s_dict_data tab4 ON tab4.code = 'b_out_type' AND tab4.dict_value = tab1.type
+            	LEFT JOIN s_dict_data tab3 ON tab3.dict_type_code = 'b_out_status' AND tab3.dict_value = tab1.status
+            	LEFT JOIN s_dict_data tab4 ON tab4.dict_type_code = 'b_out_type' AND tab4.dict_value = tab1.type
               LEFT JOIN m_staff tab13 ON tab13.id = tab1.c_id
               LEFT JOIN m_staff tab14 ON tab14.id = tab1.u_id
             	WHERE TRUE

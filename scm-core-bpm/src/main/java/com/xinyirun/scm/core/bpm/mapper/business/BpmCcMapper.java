@@ -41,7 +41,7 @@ public interface BpmCcMapper extends BaseMapper<BpmCcEntity> {
             +" FROM                                                                                             "
             +"	bpm_cc t1                                                                                      "
             +"	LEFT JOIN bpm_instance t2 ON t1.process_instance_id = t2.process_instance_id                   "
-            +"	LEFT JOIN s_dict_data t3 ON t3.CODE ='"+ DictConstant.DICT_SYS_CODE_BPM_INSTANCE_STATUS +"'    "
+            +"	LEFT JOIN s_dict_data t3 ON t3.dict_type_code ='"+ DictConstant.DICT_SYS_CODE_BPM_INSTANCE_STATUS +"'    "
             +"	AND t2.`status` = t3.dict_value                                                                "
             +"     and t1.user_code = #{p1.user_code}                                                          "
             +"  LEFT JOIN bpm_users t4  ON t2.owner_code = t4.user_code                                                   "

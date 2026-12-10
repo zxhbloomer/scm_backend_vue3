@@ -103,9 +103,9 @@ public interface BArMapper extends BaseMapper<BArEntity> {
                                                 GROUP BY t1.ar_id) tab3 ON tab1.id = tab3.ar_id
             LEFT JOIN m_staff tab4 ON tab4.id = tab1.c_id
             LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id
-            LEFT JOIN s_dict_data tab6 ON tab6.code = 'b_ar_status' AND tab6.dict_value = tab1.status
-            LEFT JOIN s_dict_data tab7 ON tab7.code = 'b_ar_type' AND tab7.dict_value = tab1.type
-            LEFT JOIN s_dict_data tab8 ON tab8.code = 'b_ar_receive_status' AND tab8.dict_value = tab1.receive_status
+            LEFT JOIN s_dict_data tab6 ON tab6.dict_type_code = 'b_ar_status' AND tab6.dict_value = tab1.status
+            LEFT JOIN s_dict_data tab7 ON tab7.dict_type_code = 'b_ar_type' AND tab7.dict_value = tab1.type
+            LEFT JOIN s_dict_data tab8 ON tab8.dict_type_code = 'b_ar_receive_status' AND tab8.dict_value = tab1.receive_status
             LEFT JOIN b_ar_attach tabb1 on tab1.id = tabb1.ar_id
             LEFT JOIN b_ar_total tabb2 on tab1.id = tabb2.ar_id
             WHERE TRUE
@@ -115,7 +115,7 @@ public interface BArMapper extends BaseMapper<BArEntity> {
     /**
      * 业务类型查询
      */
-    @Select("select dict_value as dict_id ,label as dict_label from s_dict_data where code = 'b_ar_type' and is_del = false")
+    @Select("select dict_value as dict_id ,label as dict_label from s_dict_data where dict_type_code = 'b_ar_type' and is_del = false")
     List<BArVo> getType();
 
     /**
@@ -177,9 +177,9 @@ public interface BArMapper extends BaseMapper<BArEntity> {
          LEFT JOIN b_ar_detail tab3 ON tab1.id = tab3.ar_id
          LEFT JOIN m_staff tab4 ON tab4.id = tab1.c_id
          LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id
-         LEFT JOIN s_dict_data tab6 ON tab6.code = 'b_ar_status' AND tab6.dict_value = tab1.status
-         LEFT JOIN s_dict_data tab7 ON tab7.code = 'b_ar_type' AND tab7.dict_value = tab1.type
-         LEFT JOIN s_dict_data tab8 ON tab8.code = 'b_ar_receive_status' AND tab8.dict_value = tab1.receive_status
+         LEFT JOIN s_dict_data tab6 ON tab6.dict_type_code = 'b_ar_status' AND tab6.dict_value = tab1.status
+         LEFT JOIN s_dict_data tab7 ON tab7.dict_type_code = 'b_ar_type' AND tab7.dict_value = tab1.type
+         LEFT JOIN s_dict_data tab8 ON tab8.dict_type_code = 'b_ar_receive_status' AND tab8.dict_value = tab1.receive_status
          LEFT JOIN b_ar_attach tabb1 on tab1.id = tabb1.ar_id
          LEFT JOIN b_ar_total tabb2 on tab1.id = tabb2.ar_id
          LEFT JOIN m_bank_accounts tab9 ON tab3.bank_accounts_id = tab9.id
@@ -253,9 +253,9 @@ public interface BArMapper extends BaseMapper<BArEntity> {
             LEFT JOIN m_staff tab4 ON tab4.id = tab1.c_id
             LEFT JOIN m_staff tab5 ON tab5.id = tab1.u_id
             LEFT JOIN b_ar_total tabb2 on tab1.id = tabb2.ar_id
-            LEFT JOIN s_dict_data tab6 ON tab6.code = 'b_ar_status' AND tab6.dict_value = tab1.status
-            LEFT JOIN s_dict_data tab7 ON tab7.code = 'b_ar_type' AND tab7.dict_value = tab1.type
-            LEFT JOIN s_dict_data tab8 ON tab8.code = 'b_ar_receive_status' AND tab8.dict_value = tab1.receive_status,
+            LEFT JOIN s_dict_data tab6 ON tab6.dict_type_code = 'b_ar_status' AND tab6.dict_value = tab1.status
+            LEFT JOIN s_dict_data tab7 ON tab7.dict_type_code = 'b_ar_type' AND tab7.dict_value = tab1.type
+            LEFT JOIN s_dict_data tab8 ON tab8.dict_type_code = 'b_ar_receive_status' AND tab8.dict_value = tab1.receive_status,
             (select @row_num:=0) tb9
             WHERE TRUE
             AND tab1.is_del = false

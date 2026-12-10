@@ -44,8 +44,8 @@ public interface BArReceiveMapper extends BaseMapper<BArReceiveEntity> {
             b_ar_receive tab1
             LEFT JOIN m_staff tab2 ON tab2.id = tab1.c_id
             LEFT JOIN m_staff tab3 ON tab3.id = tab1.u_id
-            LEFT JOIN s_dict_data tab4 ON tab4.CODE = 'b_ar_receive_status' AND tab4.dict_value = tab1.status
-            LEFT JOIN s_dict_data tab5 ON tab5.CODE = 'b_ar_type' AND tab5.dict_value = tab1.type
+            LEFT JOIN s_dict_data tab4 ON tab4.dict_type_code = 'b_ar_receive_status' AND tab4.dict_value = tab1.status
+            LEFT JOIN s_dict_data tab5 ON tab5.dict_type_code = 'b_ar_type' AND tab5.dict_value = tab1.type
             LEFT JOIN b_ar tab6 ON tab6.id = tab1.ar_id
             LEFT JOIN b_ar_detail tab7 ON tab7.ar_id = tab1.ar_id
             LEFT JOIN m_bank_accounts tab8 ON tab8.id = tab7.bank_accounts_id
@@ -81,8 +81,8 @@ public interface BArReceiveMapper extends BaseMapper<BArReceiveEntity> {
             b_ar_receive tab1
             LEFT JOIN m_staff tab2 ON tab2.id = tab1.c_id
             LEFT JOIN m_staff tab3 ON tab3.id = tab1.u_id
-            LEFT JOIN s_dict_data tab4 ON tab4.CODE = 'b_ar_receive_status' AND tab4.dict_value = tab1.status
-            LEFT JOIN s_dict_data tab5 ON tab5.CODE = 'b_ar_type' AND tab5.dict_value = tab1.type
+            LEFT JOIN s_dict_data tab4 ON tab4.dict_type_code = 'b_ar_receive_status' AND tab4.dict_value = tab1.status
+            LEFT JOIN s_dict_data tab5 ON tab5.dict_type_code = 'b_ar_type' AND tab5.dict_value = tab1.type
             LEFT JOIN b_ar tab6 ON tab6.id = tab1.ar_id
             LEFT JOIN b_ar_detail tab7 ON tab7.ar_id = tab1.ar_id
             LEFT JOIN m_bank_accounts tab8 ON tab8.id = tab7.bank_accounts_id
@@ -121,8 +121,8 @@ public interface BArReceiveMapper extends BaseMapper<BArReceiveEntity> {
           b_ar_receive tab1
           LEFT JOIN m_staff tab2 ON tab2.id = tab1.c_id
           LEFT JOIN m_staff tab3 ON tab3.id = tab1.u_id
-          LEFT JOIN s_dict_data tab4 ON tab4.CODE = 'b_ar_receive_status' AND tab4.dict_value = tab1.status
-          LEFT JOIN s_dict_data tab5 ON tab5.CODE = 'b_ar_type' AND tab5.dict_value = tab1.type
+          LEFT JOIN s_dict_data tab4 ON tab4.dict_type_code = 'b_ar_receive_status' AND tab4.dict_value = tab1.status
+          LEFT JOIN s_dict_data tab5 ON tab5.dict_type_code = 'b_ar_type' AND tab5.dict_value = tab1.type
           LEFT JOIN b_ar tab6 ON tab6.id = tab1.ar_id
           LEFT JOIN b_ar_detail tab7 ON tab7.ar_id = tab1.ar_id
           LEFT JOIN m_bank_accounts tab8 ON tab8.id = tab7.bank_accounts_id
@@ -162,8 +162,8 @@ public interface BArReceiveMapper extends BaseMapper<BArReceiveEntity> {
           b_ar_receive tab1
           LEFT JOIN m_staff tab2 ON tab2.id = tab1.c_id
           LEFT JOIN m_staff tab3 ON tab3.id = tab1.u_id
-          LEFT JOIN s_dict_data tab4 ON tab4.CODE = 'b_ar_receive_status' AND tab4.dict_value = tab1.status
-          LEFT JOIN s_dict_data tab5 ON tab5.CODE = 'b_ar_type' AND tab5.dict_value = tab1.type
+          LEFT JOIN s_dict_data tab4 ON tab4.dict_type_code = 'b_ar_receive_status' AND tab4.dict_value = tab1.status
+          LEFT JOIN s_dict_data tab5 ON tab5.dict_type_code = 'b_ar_type' AND tab5.dict_value = tab1.type
           LEFT JOIN b_ar tab6 ON tab6.id = tab1.ar_id
           LEFT JOIN b_ar_detail tab7 ON tab7.ar_id = tab1.ar_id
           LEFT JOIN m_bank_accounts tab8 ON tab8.id = tab7.bank_accounts_id

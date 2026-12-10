@@ -62,11 +62,11 @@ public interface BSoSettlementMapper extends BaseMapper<BSoSettlementEntity> {
             	    'planned_qty', planned_qty,
             	    'planned_amount', planned_amount )) as detailListData
             	     from b_so_settlement_detail_source_outbound GROUP BY so_settlement_id) tab2 ON tab1.id = tab2.so_settlement_id
-            		LEFT JOIN s_dict_data  tab3 ON tab3.code = 'b_po_settlement_status' AND tab3.dict_value = tab1.status
-            		LEFT JOIN s_dict_data  tab4 ON tab4.code = 'b_po_settlement_type' AND tab4.dict_value = tab1.type
-            		LEFT JOIN s_dict_data  tab5 ON tab5.code = 'b_po_settlement_settle_type' AND tab5.dict_value = tab1.settle_type
-            		LEFT JOIN s_dict_data  tab6 ON tab6.code = 'b_po_settlement_bill_type' AND tab6.dict_value = tab1.bill_type
-            		LEFT JOIN s_dict_data  tab7 ON tab7.code = 'b_po_settlement_payment_type' AND tab7.dict_value = tab1.payment_type
+            		LEFT JOIN s_dict_data  tab3 ON tab3.dict_type_code = 'b_po_settlement_status' AND tab3.dict_value = tab1.status
+            		LEFT JOIN s_dict_data  tab4 ON tab4.dict_type_code = 'b_po_settlement_type' AND tab4.dict_value = tab1.type
+            		LEFT JOIN s_dict_data  tab5 ON tab5.dict_type_code = 'b_po_settlement_settle_type' AND tab5.dict_value = tab1.settle_type
+            		LEFT JOIN s_dict_data  tab6 ON tab6.dict_type_code = 'b_po_settlement_bill_type' AND tab6.dict_value = tab1.bill_type
+            		LEFT JOIN s_dict_data  tab7 ON tab7.dict_type_code = 'b_po_settlement_payment_type' AND tab7.dict_value = tab1.payment_type
                 LEFT JOIN m_staff tab13 ON tab13.id = tab1.c_id
                 LEFT JOIN m_staff tab14 ON tab14.id = tab1.u_id
                 LEFT JOIN b_so_settlement_total tab15 ON tab15.so_settlement_id = tab1.id
@@ -181,11 +181,11 @@ public interface BSoSettlementMapper extends BaseMapper<BSoSettlementEntity> {
             	    'planned_amount', planned_amount )) as detailListData
             	     from b_so_settlement_detail_source_outbound GROUP BY so_settlement_id) tab2 ON tab1.id = tab2.so_settlement_id
             		LEFT JOIN b_so_settlement_attach tab3 on tab1.id = tab3.so_settlement_id
-            		LEFT JOIN s_dict_data  tab6 ON tab6.code = 'b_po_settlement_status' AND tab6.dict_value = tab1.status
-            		LEFT JOIN s_dict_data  tab7 ON tab7.code = 'b_po_settlement_type' AND tab7.dict_value = tab1.type
-            		LEFT JOIN s_dict_data  tab8 ON tab8.code = 'b_po_settlement_settle_type' AND tab8.dict_value = tab1.settle_type
-            		LEFT JOIN s_dict_data  tab9 ON tab9.code = 'b_po_settlement_bill_type' AND tab9.dict_value = tab1.bill_type
-            		LEFT JOIN s_dict_data  tab10 ON tab10.code = 'b_po_settlement_payment_type' AND tab10.dict_value = tab1.payment_type
+            		LEFT JOIN s_dict_data  tab6 ON tab6.dict_type_code = 'b_po_settlement_status' AND tab6.dict_value = tab1.status
+            		LEFT JOIN s_dict_data  tab7 ON tab7.dict_type_code = 'b_po_settlement_type' AND tab7.dict_value = tab1.type
+            		LEFT JOIN s_dict_data  tab8 ON tab8.dict_type_code = 'b_po_settlement_settle_type' AND tab8.dict_value = tab1.settle_type
+            		LEFT JOIN s_dict_data  tab9 ON tab9.dict_type_code = 'b_po_settlement_bill_type' AND tab9.dict_value = tab1.bill_type
+            		LEFT JOIN s_dict_data  tab10 ON tab10.dict_type_code = 'b_po_settlement_payment_type' AND tab10.dict_value = tab1.payment_type
             		LEFT JOIN b_so_settlement_total tab11 ON tab11.so_settlement_id = tab1.id
             		WHERE TRUE AND tab1.id = #{p1}
             		 AND tab1.is_del = false
@@ -325,11 +325,11 @@ public interface BSoSettlementMapper extends BaseMapper<BSoSettlementEntity> {
             	    'planned_qty', planned_qty,
             	    'planned_amount', planned_amount )) as detailListData
             	     from b_so_settlement_detail_source_outbound GROUP BY so_settlement_id) tab2 ON tab1.id = tab2.so_settlement_id
-            		LEFT JOIN s_dict_data  tab3 ON tab3.code = 'b_po_settlement_status' AND tab3.dict_value = tab1.status
-            		LEFT JOIN s_dict_data  tab4 ON tab4.code = 'b_po_settlement_type' AND tab4.dict_value = tab1.type
-            		LEFT JOIN s_dict_data  tab5 ON tab5.code = 'b_po_settlement_settle_type' AND tab5.dict_value = tab1.settle_type
-            		LEFT JOIN s_dict_data  tab6 ON tab6.code = 'b_po_settlement_bill_type' AND tab6.dict_value = tab1.bill_type
-            		LEFT JOIN s_dict_data  tab7 ON tab7.code = 'b_po_settlement_payment_type' AND tab7.dict_value = tab1.payment_type
+            		LEFT JOIN s_dict_data  tab3 ON tab3.dict_type_code = 'b_po_settlement_status' AND tab3.dict_value = tab1.status
+            		LEFT JOIN s_dict_data  tab4 ON tab4.dict_type_code = 'b_po_settlement_type' AND tab4.dict_value = tab1.type
+            		LEFT JOIN s_dict_data  tab5 ON tab5.dict_type_code = 'b_po_settlement_settle_type' AND tab5.dict_value = tab1.settle_type
+            		LEFT JOIN s_dict_data  tab6 ON tab6.dict_type_code = 'b_po_settlement_bill_type' AND tab6.dict_value = tab1.bill_type
+            		LEFT JOIN s_dict_data  tab7 ON tab7.dict_type_code = 'b_po_settlement_payment_type' AND tab7.dict_value = tab1.payment_type
                 LEFT JOIN m_staff tab13 ON tab13.id = tab1.c_id
                 LEFT JOIN m_staff tab14 ON tab14.id = tab1.u_id
                 LEFT JOIN b_so_settlement_total tab15 ON tab15.so_settlement_id = tab1.id

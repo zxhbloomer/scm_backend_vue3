@@ -109,7 +109,7 @@ public interface BBkMonitorLogDetailMapper extends BaseMapper<BBkMonitorLogDetai
             + "   t.c_time                                                                                              "
             + "  FROM                                                                                                   "
             + "    b_bk_monitor_log_detail t                                                                            "
-            + "  LEFT JOIN s_dict_data t1 ON t1.`code` = '" + DictConstant.DICT_B_MONITOR_BACKUP_DETAIL_STATUS +"' AND t1.dict_value = t.status"
+            + "  LEFT JOIN s_dict_data t1 ON t1.dict_type_code = '" + DictConstant.DICT_B_MONITOR_BACKUP_DETAIL_STATUS +"' AND t1.dict_value = t.status"
             + "  LEFT JOIN b_bk_monitor_log t2 ON t.log_id = t2.id                                                      "
             + "  LEFT JOIN m_staff t3 ON t2.c_id = t3.id                                                                "
             + " WHERE (t.`status` = #{p1.status} or #{p1.status} is null or #{p1.status} = '')                          "

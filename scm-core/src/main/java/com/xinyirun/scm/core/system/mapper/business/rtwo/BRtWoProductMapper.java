@@ -76,7 +76,7 @@ public interface BRtWoProductMapper extends BaseMapper<BRtWoProductEntity> {
             +  "  	t.b_in_plan_id,                                                                                     "
             +  "  	t.unit_id                                                                                           "
             +  "  FROM b_rt_wo_product t                                                                                   "
-            +  "  LEFT JOIN s_dict_data t1 ON t.type = t1.dict_value and t1.code = '"+ DictConstant.DICT_B_ROUTER_PRODUCT_TYPE +"'                  "
+            +  "  LEFT JOIN s_dict_data t1 ON t.type = t1.dict_value and t1.dict_type_code = '"+ DictConstant.DICT_B_ROUTER_PRODUCT_TYPE +"'                  "
             +  "  LEFT JOIN m_goods_spec t2 ON t2.id = t.sku_id                                                         "
             +  "  LEFT JOIN m_goods_spec_prop t3 ON t2.prop_id = t3.id                                                  "
             +  "  LEFT JOIN m_warehouse t4 ON t.warehouse_id = t4.id                                                    "
