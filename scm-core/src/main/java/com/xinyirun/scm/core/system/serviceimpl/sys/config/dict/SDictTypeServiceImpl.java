@@ -689,6 +689,25 @@ public class SDictTypeServiceImpl extends BaseServiceImpl<SDictTypeMapper, SDict
     }
 
     /**
+     * 清除单个字典类型的缓存项
+     *
+     * 键的拼法与读取端的 @Cacheable、写入端的 @CacheEvict 保持一致，
+     * 租户用当前数据源名区分，所以只会命中本租户的这一条字典。
+     *
+     * @param code 字典类型编码
+     * @return 是否执行了清除
+     */
+    @Override
+    public boolean evictCache(String code) {
+        Cache cache = cacheManager.getCache(SystemConstants.CACHE_PC.CACHE_DICT_TYPE);
+        if (cache == null) {
+            return false;
+        }
+        cache.evict(DataSourceHelper.getCurrentDataSourceName() + "::" + code);
+        return true;
+    }
+
+    /**
      * 取导出弹窗用的字段清单
      *
      * @return 主表与明细两组字段

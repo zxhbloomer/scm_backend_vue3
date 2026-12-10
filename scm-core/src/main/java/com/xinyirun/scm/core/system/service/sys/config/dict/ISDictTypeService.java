@@ -134,6 +134,17 @@ public interface ISDictTypeService extends IService<SDictTypeEntity> {
     boolean refreshCache();
 
     /**
+     * 清除单个字典类型的缓存项
+     *
+     * 缓存项按「缓存名 + 租户数据源名 + 字典类型编码」存放，这里只删当前这条，
+     * 下一次读取该字典时由缓存注解重新查库写入。
+     *
+     * @param code 字典类型编码，不能为空
+     * @return 是否执行了清除，缓存对象不存在时返回否
+     */
+    boolean evictCache(String code);
+
+    /**
      * 取导出弹窗用的字段清单：字典类型主表一组、字典键值明细一组
      *
      * 主表字段来自页面列配置，明细字段来自明细表自身的列定义；页面编码由后端写死，

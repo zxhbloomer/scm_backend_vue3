@@ -142,6 +142,18 @@ public class DictTypeController extends SystemBaseController {
         return ResponseEntity.ok().body(ResultUtil.OK(isDictTypeService.selectCachedCodes()));
     }
 
+    @SysLogAnnotion("按编码清除字典类型缓存")
+    // @ApiOperation(value = "按编码清除字典类型缓存")
+    @PostMapping("/cache/evict")
+    @ResponseBody
+    @RepeatSubmitAnnotion
+    public ResponseEntity<JsonResultAo<Boolean>> evictCache(@RequestBody(required = false) SDictTypeVo condition) {
+        if (condition == null || StringUtils.isEmpty(condition.getCode())) {
+            throw new BusinessException("缺少字典类型编码，无法刷新缓存。");
+        }
+        return ResponseEntity.ok().body(ResultUtil.OK(isDictTypeService.evictCache(condition.getCode())));
+    }
+
     @SysLogAnnotion("清空字典类型缓存")
     // @ApiOperation(value = "清空字典类型缓存")
     @PostMapping("/cache/refresh")
