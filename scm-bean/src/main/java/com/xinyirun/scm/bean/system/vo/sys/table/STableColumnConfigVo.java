@@ -148,6 +148,12 @@ public class STableColumnConfigVo implements Serializable {
     private String column_type;
 
     /**
+     * 是否为系统预置的自定义列：1 是，0 否。
+     * 这类列由程序预置、用户不能删除；只对 column_type = 2 的行有意义
+     */
+    private Boolean is_system;
+
+    /**
      * 分组子项列表 - 当is_group=1时，包含该分组内的所有列配置
      */
     private List<STableColumnConfigVo> groupChildren;

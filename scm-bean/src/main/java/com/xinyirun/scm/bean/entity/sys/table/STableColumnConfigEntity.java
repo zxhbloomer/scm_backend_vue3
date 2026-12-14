@@ -106,4 +106,12 @@ public class STableColumnConfigEntity implements Serializable {
      */
     @TableField("column_type")
     private String column_type;
+
+    /**
+     * 是否为系统预置的自定义列：1 是，0 否。
+     * 只对 column_type = 2 的行有意义，这类列由程序预置、用户不能删除；
+     * 与 fix 管的对象不同，fix 管的是序号、操作这类模板列，两者不互相推导。
+     */
+    @TableField("is_system")
+    private Boolean is_system;
 }

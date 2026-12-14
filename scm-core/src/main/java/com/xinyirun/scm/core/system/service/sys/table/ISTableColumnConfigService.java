@@ -48,4 +48,13 @@ public interface ISTableColumnConfigService extends IService<STableColumnConfigE
      */
     STableColumnSaveResultVo saveListAndReturn(List<STableColumnConfigVo> list);
 
+    /**
+     * 把当前提交的整份列清单保存为页面系统默认列，并同步写入当前员工使其立即生效。
+     * 系统默认只对从未保存过个人列配置的员工生效；恢复默认列设置也使用这份数据。
+     *
+     * @param list 列配置数据，含隐藏列、自定义列及编排、列名称
+     * @return 当前员工保存后的列与新增列的列名映射
+     */
+    STableColumnSaveResultVo saveSystemDefaultAndReturn(List<STableColumnConfigVo> list);
+
 }

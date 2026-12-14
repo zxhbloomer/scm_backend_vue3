@@ -66,6 +66,35 @@ public class STableColumnConfigController {
         return ResponseEntity.ok().body(ResultUtil.OK(result));
     }
 
+    @SysLogAnnotion("保存系统默认列配置")
+    @PostMapping("/save-system-default")
+    @ResponseBody
+    public ResponseEntity<JsonResultAo<STableColumnSaveResultVo>> saveSystemDefault(@RequestBody @Valid SaveSystemDefaultColumnRequest request) {
+        List<STableColumnConfigVo> columns = request.getColumns();
+        if (columns != null) {
+            columns.forEach(column -> {
+                if (column != null) {
+                    column.setPage_code(request.getPageCode());
+                }
+            });
+        }
+        STableColumnSaveResultVo result = service.saveSystemDefaultAndReturn(columns);
+        return ResponseEntity.ok().body(ResultUtil.OK(result));
+    }
+
+    /**
+     * 保存系统默认列请求：整份列清单由前端列页签提交，按页面写入系统默认。
+     */
+    @Data
+    public static class SaveSystemDefaultColumnRequest {
+        @NotBlank(message = "页面代码不能为空")
+        private String pageCode;
+
+        @NotNull(message = "列配置不能为空")
+        @Size(min = 1, message = "至少需要一个列配置")
+        private List<STableColumnConfigVo> columns;
+    }
+
     /**
      * 重置列配置请求包装类
      */

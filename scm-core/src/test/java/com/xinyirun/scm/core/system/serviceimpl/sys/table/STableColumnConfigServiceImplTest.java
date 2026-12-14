@@ -1,11 +1,18 @@
 package com.xinyirun.scm.core.system.serviceimpl.sys.table;
 
+import com.xinyirun.scm.bean.entity.sys.table.STableColumnConfigEntity;
 import com.xinyirun.scm.bean.system.vo.sys.table.STableColumnConfigVo;
 import com.xinyirun.scm.bean.system.vo.sys.table.STableColumnRenderVo;
+import com.xinyirun.scm.bean.system.vo.sys.table.STableConfigVo;
 import com.xinyirun.scm.bean.utils.security.SecurityUtil;
+import com.xinyirun.scm.core.system.mapper.sys.pages.SPagesMapper;
+import com.xinyirun.scm.core.system.mapper.sys.table.STableColumnConfigDetailMapper;
 import com.xinyirun.scm.core.system.mapper.sys.table.STableColumnConfigMapper;
 import com.xinyirun.scm.core.system.mapper.sys.table.STableColumnRenderMapper;
+import com.xinyirun.scm.core.system.mapper.sys.table.STableConfigMapper;
+import com.xinyirun.scm.core.system.service.sys.table.ISTableColumnRenderService;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.mockito.MockedStatic;
 
 import java.lang.reflect.Field;
@@ -15,9 +22,13 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -199,6 +210,303 @@ class STableColumnConfigServiceImplTest {
 
             assertEquals(true, render.getPanel() != null, "新结构照常下发");
             assertEquals(null, render.getReadError());
+        }
+    }
+
+    @Test
+    void saveBackfillsMissingSystemColumns() throws Exception {
+        Fixture f = Fixture.create();
+        List<STableColumnConfigVo> submitted = f.templateNodes();
+        submitted.forEach(node -> node.setPage_code(f.pageCode));
+
+        try (MockedStatic<SecurityUtil> security = mockStatic(SecurityUtil.class)) {
+            security.when(SecurityUtil::getStaff_id).thenReturn(STAFF_ID);
+
+            f.service.saveListAndReturn(submitted);
+
+            List<STableColumnConfigEntity> written = f.capturedInserts(15);
+            long systemCount = written.stream().filter(row -> Boolean.TRUE.equals(row.getIs_system())).count();
+            assertEquals(15, written.size(), "漏传的系统列要补插，写入应是 11 模板 + 4 系统列");
+            assertEquals(4L, systemCount, "四行系统列都要带着 is_system = 1 落库");
+        }
+    }
+
+    @Test
+    void backfilledSystemColumnKeepsSortAndEnable() throws Exception {
+        Fixture f = Fixture.create();
+        List<STableColumnConfigVo> submitted = f.templateNodes();
+        submitted.forEach(node -> node.setPage_code(f.pageCode));
+
+        try (MockedStatic<SecurityUtil> security = mockStatic(SecurityUtil.class)) {
+            security.when(SecurityUtil::getStaff_id).thenReturn(STAFF_ID);
+
+            f.service.saveListAndReturn(submitted);
+
+            STableColumnConfigEntity backfilled = f.capturedInserts(15).stream()
+                .filter(row -> "custom_bd00f08e6e6b4b9c85b962fe5b359a51".equals(row.getName()))
+                .findFirst().orElseThrow();
+            assertEquals(Integer.valueOf(7), backfilled.getSort(), "系统列按自己原来的顺序落位");
+            assertEquals(Boolean.FALSE, backfilled.getIs_enable(), "使用者把系统列设成不显示，补插时要沿用");
+        }
+    }
+
+    @Test
+    void templateColumnIsSystemFallsToZero() throws Exception {
+        Fixture f = Fixture.create();
+        List<STableColumnConfigVo> submitted = f.templateNodes();
+        submitted.forEach(node -> node.setPage_code(f.pageCode));
+        submitted.get(0).setIs_system(true);
+
+        try (MockedStatic<SecurityUtil> security = mockStatic(SecurityUtil.class)) {
+            security.when(SecurityUtil::getStaff_id).thenReturn(STAFF_ID);
+
+            f.service.saveListAndReturn(submitted);
+
+            STableColumnConfigEntity first = f.capturedInserts(15).stream()
+                .filter(row -> submitted.get(0).getName().equals(row.getName()))
+                .findFirst().orElseThrow();
+            assertEquals(Boolean.FALSE, first.getIs_system(), "系统列标记只管自定义列，模板列传上来也要落 0");
+        }
+    }
+
+    @Test
+    void resetKeepsFifteenRows() throws Exception {
+        Fixture f = Fixture.create();
+        List<STableColumnConfigVo> submitted = f.templateNodes();
+
+        try (MockedStatic<SecurityUtil> security = mockStatic(SecurityUtil.class)) {
+            security.when(SecurityUtil::getStaff_id).thenReturn(STAFF_ID);
+
+            f.service.resetTableColumnsAndReturn(submitted, f.pageCode);
+
+            List<STableColumnConfigEntity> written = f.capturedInserts(15);
+            assertEquals(15, written.size(), "重置后仍是 11 模板 + 4 系统列");
+            List<String> names = written.stream().map(STableColumnConfigEntity::getName).toList();
+            assertEquals(true, names.contains("custom_bd00f08e6e6b4b9c85b962fe5b359a51"), "系统列原样保留");
+            assertEquals(true, names.contains("custom_d2b3c5cdda184a508ce9213f7cbed4d4"), "系统列原样保留");
+        }
+    }
+
+    @Test
+    void resetKeepsSystemPanels() throws Exception {
+        Fixture f = Fixture.create();
+        List<STableColumnConfigVo> submitted = f.templateNodes();
+
+        try (MockedStatic<SecurityUtil> security = mockStatic(SecurityUtil.class)) {
+            security.when(SecurityUtil::getStaff_id).thenReturn(STAFF_ID);
+
+            f.service.resetTableColumnsAndReturn(submitted, f.pageCode);
+
+            ArgumentCaptor<List<String>> keep = ArgumentCaptor.forClass(List.class);
+            verify(f.renderService).removeUnused(eq(f.tableCode), keep.capture());
+            verify(f.renderService, never()).deleteByTableCode(any());
+            assertEquals(true, keep.getValue().containsAll(f.systemNames()), "系统列的编排不能被当成无用编排删掉");
+        }
+    }
+
+    @Test
+    void deletingCustomColumnDropsItsPanel() throws Exception {
+        Fixture f = Fixture.create();
+        List<STableColumnConfigVo> submitted = f.templateNodes();
+        submitted.forEach(node -> node.setPage_code(f.pageCode));
+        submitted.add(f.customNode("custom_normal0000000000000000000001", "普通自定义列"));
+        // 少传这一列，等价于使用者删掉了它
+
+        try (MockedStatic<SecurityUtil> security = mockStatic(SecurityUtil.class)) {
+            security.when(SecurityUtil::getStaff_id).thenReturn(STAFF_ID);
+
+            f.service.saveListAndReturn(submitted.subList(0, submitted.size() - 1));
+
+            ArgumentCaptor<List<String>> keep = ArgumentCaptor.forClass(List.class);
+            verify(f.renderService).removeUnused(eq(f.tableCode), keep.capture());
+            assertEquals(false, keep.getValue().contains("custom_normal0000000000000000000001"),
+                "被删掉的普通自定义列不能留在保留名单里");
+            assertEquals(true, keep.getValue().containsAll(f.systemNames()), "系统列的编排仍要保留");
+        }
+    }
+
+    @Test
+    void listFallsBackToSystemDefaultsWhenPersonalEmpty() throws Exception {
+        STableColumnConfigMapper configMapper = mock(STableColumnConfigMapper.class);
+        STableColumnConfigServiceImpl service = new STableColumnConfigServiceImpl();
+        inject(service, "mapper", configMapper);
+        STableColumnConfigVo defaultRow = new STableColumnConfigVo();
+        defaultRow.setId(301);
+        defaultRow.setName("code");
+        defaultRow.setLabel("系统默认编码");
+        defaultRow.setIs_group(0);
+
+        try (MockedStatic<SecurityUtil> security = mockStatic(SecurityUtil.class)) {
+            security.when(SecurityUtil::getStaff_id).thenReturn(STAFF_ID);
+            when(configMapper.listWithDetails(any(), eq(STAFF_ID))).thenReturn(List.of());
+            when(configMapper.listWithDetails(any(), eq(0L))).thenReturn(List.of(defaultRow));
+
+            List<STableColumnConfigVo> result = service.list(new STableColumnConfigVo());
+
+            assertEquals(1, result.size());
+            assertEquals("系统默认编码", result.get(0).getLabel(), "未保存过个人列配置时使用系统默认列数据");
+            verify(configMapper).listWithDetails(any(), eq(0L));
+        }
+    }
+
+    @Test
+    void saveSystemDefaultWritesDefaultsAndCurrentStaff() throws Exception {
+        Fixture f = Fixture.create();
+        List<STableColumnConfigVo> submitted = f.allRows();
+        submitted.forEach(row -> row.setPage_code(f.pageCode));
+
+        try (MockedStatic<SecurityUtil> security = mockStatic(SecurityUtil.class)) {
+            security.when(SecurityUtil::getStaff_id).thenReturn(STAFF_ID);
+
+            f.service.saveSystemDefaultAndReturn(submitted);
+
+            ArgumentCaptor<STableColumnConfigEntity> captor = ArgumentCaptor.forClass(STableColumnConfigEntity.class);
+            verify(f.configMapper, times(30)).insert(captor.capture());
+            List<STableColumnConfigEntity> written = captor.getAllValues();
+            assertEquals(true, written.subList(0, 15).stream().allMatch(row -> Long.valueOf(0L).equals(row.getStaff_id())),
+                "整份列清单先写入员工ID为 0 的系统默认");
+            assertEquals(true, written.subList(15, 30).stream().allMatch(row -> STAFF_ID.equals(row.getStaff_id())),
+                "同时写入当前员工使保存结果立即生效");
+            verify(f.renderService).savePanels(eq(0L), eq(f.tableCode), anyMap(), anyMap());
+            verify(f.renderService).removeUnused(eq(0L), eq(f.tableCode), anyList());
+            verify(f.renderService).savePanels(eq(f.tableCode), anyMap(), anyMap());
+            verify(f.renderService).removeUnused(eq(f.tableCode), anyList());
+        }
+    }
+
+    @Test
+    void resetUsesSystemDefaultSnapshotIncludingHiddenAndRenamedColumns() throws Exception {
+        Fixture f = Fixture.create();
+        List<STableColumnConfigVo> defaults = f.allRows();
+        defaults.get(0).setLabel("系统默认序号");
+        defaults.get(0).setIs_enable(false);
+        defaults.get(1).setPin("left");
+        when(f.configMapper.listWithDetails(any(), eq(0L))).thenReturn(defaults);
+
+        try (MockedStatic<SecurityUtil> security = mockStatic(SecurityUtil.class)) {
+            security.when(SecurityUtil::getStaff_id).thenReturn(STAFF_ID);
+
+            f.service.resetTableColumnsAndReturn(f.templateNodes(), f.pageCode);
+
+            ArgumentCaptor<STableColumnConfigEntity> captor = ArgumentCaptor.forClass(STableColumnConfigEntity.class);
+            verify(f.configMapper, times(15)).insert(captor.capture());
+            List<STableColumnConfigEntity> written = captor.getAllValues();
+            assertEquals(true, written.stream().allMatch(row -> STAFF_ID.equals(row.getStaff_id())),
+                "有系统默认时恢复默认只重建当前员工的个人配置");
+            STableColumnConfigEntity first = written.get(0);
+            assertEquals("系统默认序号", first.getLabel(), "重置回到系统默认的列名称");
+            assertEquals(Boolean.FALSE, first.getIs_enable(), "系统默认里隐藏的列恢复后仍隐藏");
+            assertEquals("left", written.get(1).getPin(), "固定位置跟随系统默认快照");
+            verify(f.renderService).removeUnused(eq(f.tableCode), anyList());
+        }
+    }
+
+    /**
+     * 一套替身环境：库里有 11 个模板列 + 4 个系统自定义列，页面固定为 P1 / T1。
+     */
+    private static class Fixture {
+
+        private final String pageCode = "P1";
+        private final String tableCode = "T1";
+        private final STableColumnConfigMapper configMapper = mock(STableColumnConfigMapper.class);
+        private final STableColumnRenderMapper renderMapper = mock(STableColumnRenderMapper.class);
+        private final STableConfigMapper tableMapper = mock(STableConfigMapper.class);
+        private final ISTableColumnRenderService renderService = mock(ISTableColumnRenderService.class);
+        private final STableColumnConfigServiceImpl service = new STableColumnConfigServiceImpl();
+
+        private static Fixture create() throws Exception {
+            Fixture f = new Fixture();
+
+            STableConfigVo tableConfig = new STableConfigVo();
+            tableConfig.setId(1);
+            tableConfig.setCode(f.tableCode);
+            tableConfig.setPage_code(f.pageCode);
+            when(f.tableMapper.get(any())).thenReturn(tableConfig);
+            when(f.configMapper.selectNameByTableCode(eq(f.tableCode), any()))
+                .thenAnswer(invocation -> invocation.getArgument(1));
+            when(f.configMapper.list(any(), eq(STAFF_ID))).thenReturn(f.allRows());
+            when(f.configMapper.listWithDetails(any(), eq(STAFF_ID))).thenReturn(f.allRows());
+
+            inject(f.service, "mapper", f.configMapper);
+            inject(f.service, "detailMapper", mock(STableColumnConfigDetailMapper.class));
+            inject(f.service, "sTableConfigMapper", f.tableMapper);
+            inject(f.service, "sPagesMapper", mock(SPagesMapper.class));
+            inject(f.service, "renderService", f.renderService);
+            return f;
+        }
+
+        /** 请求里只提交模板列，系统列故意漏传 */
+        private List<STableColumnConfigVo> templateNodes() {
+            List<STableColumnConfigVo> nodes = new java.util.ArrayList<>();
+            nodes.add(node("#", "序号", "0"));
+            nodes.add(node("items", "键值预览", "0"));
+            nodes.add(node("descr", "说明", "0"));
+            nodes.add(node("c_time", "创建时间", "0"));
+            nodes.add(node("code", "字典类型编码", "0"));
+            nodes.add(node("name", "字典类型名称", "0"));
+            nodes.add(node("c_name", "创建人", "0"));
+            nodes.add(node("u_name", "更新人", "0"));
+            nodes.add(node("is_del", "启用状态", "0"));
+            nodes.add(node("u_time", "更新时间", "0"));
+            nodes.add(node("操作", "操作", "1"));
+            return nodes;
+        }
+
+        private List<String> systemNames() {
+            return List.of(
+                "custom_bd00f08e6e6b4b9c85b962fe5b359a51",
+                "custom_c3ef091541f64c1ab914afd9b7574453",
+                "custom_cc0c5ace2c5748d19f57e3e72167b1ff",
+                "custom_d2b3c5cdda184a508ce9213f7cbed4d4");
+        }
+
+        private List<STableColumnConfigVo> allRows() {
+            List<STableColumnConfigVo> rows = new java.util.ArrayList<>();
+            int sort = 0;
+            for (String[] pair : new String[][] {
+                    {"#", "序号"}, {"items", "键值预览"}, {"descr", "说明"}, {"c_time", "创建时间"},
+                    {"code", "字典类型编码"}, {"name", "字典类型名称"}, {"c_name", "创建人"},
+                    {"u_name", "更新人"}, {"is_del", "启用状态"}, {"u_time", "更新时间"}, {"操作", "操作"}}) {
+                STableColumnConfigVo row = node(pair[0], pair[1], "操作".equals(pair[0]) ? "1" : "0");
+                row.setId(100 + sort);
+                row.setSort(sort);
+                row.setIs_enable(true);
+                rows.add(row);
+                sort++;
+            }
+            int systemSort = 7;
+            for (String name : systemNames()) {
+                STableColumnConfigVo row = node(name, name, "2");
+                row.setId(200 + systemSort);
+                row.setSort(systemSort);
+                row.setIs_system(true);
+                // 字典标识这一列被使用者设成不显示
+                row.setIs_enable(!"custom_bd00f08e6e6b4b9c85b962fe5b359a51".equals(name));
+                rows.add(row);
+            }
+            return rows;
+        }
+
+        private STableColumnConfigVo customNode(String name, String label) {
+            STableColumnConfigVo node = node(name, label, "2");
+            node.setRender(new STableColumnRenderVo());
+            return node;
+        }
+
+        private STableColumnConfigVo node(String name, String label, String columnType) {
+            STableColumnConfigVo node = new STableColumnConfigVo();
+            node.setName(name);
+            node.setLabel(label);
+            node.setColumn_type(columnType);
+            node.setIs_group(0);
+            return node;
+        }
+
+        private List<STableColumnConfigEntity> capturedInserts(int expected) {
+            ArgumentCaptor<STableColumnConfigEntity> captor =
+                ArgumentCaptor.forClass(STableColumnConfigEntity.class);
+            verify(configMapper, times(expected)).insert(captor.capture());
+            return captor.getAllValues();
         }
     }
 

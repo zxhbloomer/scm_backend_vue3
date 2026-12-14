@@ -78,6 +78,11 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
     private static final int LABEL_MAX_LENGTH = 50;
 
     /**
+     * 系统默认列数据归属的员工ID。它不是真实员工，只在个人列配置为空或恢复默认时读取。
+     */
+    private static final Long SYSTEM_DEFAULT_STAFF_ID = 0L;
+
+    /**
     /**
      * 颜色只接受 6 位小写十六进制：前端保存前已把 #rgb 与四色中文名归一成 #rrggbb，后端不再兼容 3 位与 8 位
      */
@@ -86,7 +91,8 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
     /**
      * 样式里按颜色校验的键
      */
-    private static final Set<String> STYLE_COLOR_KEYS = new HashSet<>(List.of("color", "bg", "border", "iconColor", "dotColor"));
+    private static final Set<String> STYLE_COLOR_KEYS = new HashSet<>(
+            List.of("color", "bg", "border", "iconColor", "dotColor", "textBg"));
 
     /**
      * 边框线型只有实线、虚线、点线三种，与界面三档一一对应
@@ -132,15 +138,17 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
     private static final Set<String> CONDITION_SOURCES = new HashSet<>(List.of("field", "calc", "fixed"));
 
     /**
-     * 样式白名单共 27 项：iconSize、iconPos 是旧配置里还在用的键，必须留着；
+     * 样式白名单共 31 项：iconSize、iconPos 是旧配置里还在用的键，必须留着；
      * dot 与 dotColor 是格子文字前的色点，纯文字与状态标签共用；
-     * paddingX、paddingY 是横竖分开的内边距，padding 是存量的四边同值写法
+     * paddingX、paddingY 是横竖分开的内边距，padding 是存量的四边同值写法；
+     * textBg 是包住色点与文字这一组的底色，textPadX、textPadY、textRadius 是它自己的内边距与圆角
      */
     private static final Set<String> STYLE_KEYS = new HashSet<>(List.of(
             "bg", "color", "border", "borderWidth", "borderStyle", "radius",
-            "icon", "iconColor", "iconSize", "iconPos", "gap", "padding", "paddingX", "paddingY",
+            "icon", "iconColor", "iconSize", "iconPos", "gap", "gapY", "padding", "paddingX", "paddingY",
             "size", "weight", "align", "badge", "underline", "strike", "italic",
-            "borderTop", "borderRight", "borderBottom", "borderLeft", "dot", "dotColor"));
+            "borderTop", "borderRight", "borderBottom", "borderLeft", "dot", "dotColor",
+            "textBg", "textPadX", "textPadY", "textRadius"));
 
     /**
      * 列级外观认这十一项：背景、边框色、粗细、线型、圆角、四边开关，以及横竖两个方向的内边距。
@@ -211,22 +219,33 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
     @Override
     @Transactional(rollbackFor = Exception.class)
     public List<STableColumnConfigVo> list(STableColumnConfigVo vo) {
-        // 列设置按人保存，读不到本人的行就返回空，由前端按表格列结构在内存里生成
         Long staffId = SecurityUtil.getStaff_id();
         if (staffId == null) {
             // 取不到登录员工时没有可读的范围，按没保存过列设置处理
             return new ArrayList<>();
         }
-        // 主表配置一次查出，分组子列再按 config_id 单独补上
-        List<STableColumnConfigVo> result = mapper.listWithDetails(vo, staffId);
+        List<STableColumnConfigVo> result = listForStaff(vo, staffId);
+        // 本人从未保存过列配置时使用页面系统默认列；已经有个人配置的仍以自己的为准
+        if (result.isEmpty() && !SYSTEM_DEFAULT_STAFF_ID.equals(staffId)) {
+            result = listForStaff(vo, SYSTEM_DEFAULT_STAFF_ID);
+        }
+        return result;
+    }
 
+    /**
+     * 读取指定员工在某页的列配置。主表配置一次查出，分组子列再按 config_id 单独补上。
+     */
+    private List<STableColumnConfigVo> listForStaff(STableColumnConfigVo vo, Long staffId) {
+        List<STableColumnConfigVo> result = mapper.listWithDetails(vo, staffId);
+        if (result == null) {
+            return new ArrayList<>();
+        }
         for (STableColumnConfigVo item : result) {
             item.setRender(toRenderVo(item.getPanel_json(), item.getDbversion()));
             if (item.getIs_group() != null && item.getIs_group() == 1) {
                 item.setGroupChildren(toGroupChildren(mapper.listGroupChildren(item.getId(), staffId)));
             }
         }
-
         return result;
     }
 
@@ -346,9 +365,56 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
 
     @Override
     @Transactional(rollbackFor = Exception.class)
+    public STableColumnSaveResultVo saveSystemDefaultAndReturn(List<STableColumnConfigVo> list) {
+        if (list == null || list.isEmpty()) {
+            throw new RuntimeException("保存系统默认列数据为空，请刷新页面后重试");
+        }
+        Long staffId = currentStaffId();
+        String pageCode = list.get(0).getPage_code();
+        SaveContext defaultCtx = prepareSave(list, pageCode, SYSTEM_DEFAULT_STAFF_ID);
+        writeColumns(defaultCtx);
+        // 提交内容来自当前员工自己的列配置，编排版本也属于该员工，不能拿来约束系统默认编排的更新
+        defaultCtx.getPanelDbversionByName().clear();
+        writePanels(defaultCtx);
+
+        // 同时写入当前员工，避免保存后页面仍显示旧配置；其他已有个人配置的员工不受影响
+        writePreparedToStaff(defaultCtx, staffId);
+        STableColumnSaveResultVo result = new STableColumnSaveResultVo();
+        result.setColumns(list(pageCodeVo(pageCode)));
+        result.setCreatedMappings(defaultCtx.getCreatedMappings());
+        return result;
+    }
+
+    /**
+     * 把已经校验、整理好的列与编排写入指定员工，覆盖该员工原有的列配置。
+     * 复制时不带默认列的编排版本号，更新目标员工既有编排时按目标员工库里的版本校验。
+     */
+    private void writePreparedToStaff(SaveContext source, Long staffId) {
+        SaveContext target = new SaveContext();
+        target.setPageCode(source.getPageCode());
+        target.setTableCode(source.getTableCode());
+        target.setTableId(source.getTableId());
+        target.setStaffId(staffId);
+        target.setList(new ArrayList<>(source.getList()));
+        target.getPanelByName().putAll(source.getPanelByName());
+        writeColumns(target, null);
+        writePanels(target);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
     public List<STableColumnConfigVo> resetTableColumnsAndReturn(List<STableColumnConfigVo> configs, String pageCode) {
         if (configs == null || configs.isEmpty()) {
             throw new RuntimeException("重置配置数据不能为空");
+        }
+
+        Long staffId = currentStaffId();
+        List<STableColumnConfigVo> systemDefaults = listForStaff(pageCodeVo(pageCode), SYSTEM_DEFAULT_STAFF_ID);
+        if (!systemDefaults.isEmpty()) {
+            // 有系统默认列时按默认快照重建个人配置，隐藏状态、自定义列、列名称与编排都以默认数据为准
+            SaveContext defaultCtx = prepareSave(systemDefaults, pageCode, SYSTEM_DEFAULT_STAFF_ID);
+            writePreparedToStaff(defaultCtx, staffId);
+            return list(pageCodeVo(pageCode));
         }
 
         // 重置只收模板列：模板组里新增过的自定义子列不在其中，随重置一起删掉
@@ -363,13 +429,26 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
 
         SaveContext ctx = prepareSave(configs, pageCode);
 
-        // 固定位置与系统列标记是使用者自己设过的，删之前按列名留一份，写回时认领
+        // 固定位置是使用者自己设过的，删之前按列名留一份，写回时认领
         Map<String, STableColumnConfigVo> oldFixedSetting = readFixedSetting(ctx.getPageCode(), ctx.getStaffId());
 
-        // 重置即清掉本表所有编排，本页已没有自定义列可写，不再调用写编排
-        renderService.deleteByTableCode(ctx.getTableCode());
+        // 编排只删非系统列：系统列重置后仍在表里，它的编排要跟着留着，否则列还在、内容没了
+        renderService.removeUnused(ctx.getTableCode(), systemColumnNames(ctx));
         writeColumns(ctx, oldFixedSetting);
         return list(pageCodeVo(ctx.getPageCode()));
+    }
+
+    /**
+     * 取本次要保留的系统列列名，重置时用它决定哪些编排不删。
+     */
+    private List<String> systemColumnNames(SaveContext ctx) {
+        List<String> names = new ArrayList<>();
+        for (STableColumnConfigVo row : ctx.getOldByName().values()) {
+            if (Boolean.TRUE.equals(row.getIs_system())) {
+                names.add(row.getName());
+            }
+        }
+        return names;
     }
 
     /**
@@ -561,6 +640,13 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
      * @returns 后续两步写入要用的上下文
      */
     private SaveContext prepareSave(List<STableColumnConfigVo> list, String pageCode) {
+        return prepareSave(list, pageCode, currentStaffId());
+    }
+
+    /**
+     * 以指定员工身份准备保存。系统默认列固定写入员工ID 0，普通保存与重置写入当前登录员工。
+     */
+    private SaveContext prepareSave(List<STableColumnConfigVo> list, String pageCode, Long staffId) {
         if (pageCode == null || pageCode.isEmpty()) {
             // 没带页面编号时，保存会凭空新建一套表格配置，等于写进了别的页面，必须拦住
             throw new RuntimeException("保存列配置缺少 page_code，请刷新页面后重试");
@@ -574,8 +660,10 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
         ctx.setPageCode(pageCode);
         ctx.setTableCode(tableConfig.getCode());
         ctx.setTableId(tableConfig.getId());
-        ctx.setStaffId(currentStaffId());
-        ctx.setList(list);
+        ctx.setStaffId(staffId);
+        // 拷一份再改：补插系统列会往列表末尾追加，不改动调用方传进来的那份
+        ctx.setList(new ArrayList<>(list));
+        readOldRows(ctx);
 
         Set<String> clientKeys = new HashSet<>();
         for (STableColumnConfigVo node : list) {
@@ -587,7 +675,63 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
                 }
             }
         }
+        backfillSystemColumns(ctx);
         return ctx;
+    }
+
+    /**
+     * 读这一页当前员工本人的旧列行，按列名留一份。
+     *
+     * <p>保存会先删后插，删之前把旧行读出来，后面用它认领前端没带过来的系统列标记。
+     */
+    private void readOldRows(SaveContext ctx) {
+        STableColumnConfigVo query = new STableColumnConfigVo();
+        query.setPage_code(ctx.getPageCode());
+        List<STableColumnConfigVo> rows = mapper.listWithDetails(query, ctx.getStaffId());
+        if (rows == null) {
+            return;
+        }
+        for (STableColumnConfigVo row : rows) {
+            // 同一页允许有重名列，先出现的那行说了算
+            ctx.getOldByName().putIfAbsent(row.getName(), row);
+        }
+    }
+
+    /**
+     * 补插系统列：库里 is_system = 1 的行如果这次请求没带，按旧值追加到列表末尾。
+     *
+     * <p>系统列由程序预置、使用者不能删除，前端漏传时不能因此丢掉；旧值里的
+     * sort、显示状态、固定位置、编排一律沿用，其中编排不在请求里，写编排时按列名保留。
+     *
+     * @param ctx - 保存上下文，列树会就地补上缺的系统列
+     */
+    private void backfillSystemColumns(SaveContext ctx) {
+        Set<String> submitted = new HashSet<>();
+        for (STableColumnConfigVo node : ctx.getList()) {
+            submitted.add(node.getName());
+            if (node.getGroupChildren() != null) {
+                for (STableColumnConfigVo child : node.getGroupChildren()) {
+                    submitted.add(child.getName());
+                }
+            }
+        }
+        for (STableColumnConfigVo old : ctx.getOldByName().values()) {
+            if (!Boolean.TRUE.equals(old.getIs_system()) || submitted.contains(old.getName())) {
+                continue;
+            }
+            STableColumnConfigVo keep = new STableColumnConfigVo();
+            keep.setName(old.getName());
+            keep.setLabel(old.getLabel());
+            keep.setColumn_type(COLUMN_TYPE_CUSTOM);
+            keep.setIs_system(true);
+            keep.setFix(old.getFix());
+            keep.setPin(old.getPin());
+            keep.setSort(old.getSort());
+            keep.setSort_dir(old.getSort_dir());
+            keep.setIs_enable(old.getIs_enable());
+            keep.setIs_delete(old.getIs_delete());
+            ctx.getList().add(keep);
+        }
     }
 
     /**
@@ -605,8 +749,9 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
         node.setColumn_type(normalizeColumnType(node.getColumn_type(), node.getIs_group()));
 
         if (!COLUMN_TYPE_CUSTOM.equals(node.getColumn_type())) {
-            // 模板列不带编排，即使前端误传也不写
+            // 模板列不带编排，即使前端误传也不写；系统列标记只管自定义列
             node.setRender(null);
+            node.setIs_system(false);
             return;
         }
 
@@ -631,6 +776,7 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
             }
         }
         node.setName(name);
+        applySystemFlag(node, ctx);
 
         if (created) {
             // 只有这次新生成的列名才回给前端做配对，已有列不需要
@@ -648,6 +794,20 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
             ctx.getPanelDbversionByName().put(name,
                     node.getRender() == null ? null : node.getRender().getDbversion());
         }
+    }
+
+    /**
+     * 归整系统列标记：只有自定义列可能是系统列，前端没带时按旧行同名值认领。
+     *
+     * <p>请求里明确带了值就以请求为准，避免把使用者正常提交的自定义列改成系统列。
+     */
+    private void applySystemFlag(STableColumnConfigVo node, SaveContext ctx) {
+        if (node.getIs_system() != null) {
+            node.setIs_system(Boolean.TRUE.equals(node.getIs_system()));
+            return;
+        }
+        STableColumnConfigVo old = ctx.getOldByName().get(node.getName());
+        node.setIs_system(old != null && Boolean.TRUE.equals(old.getIs_system()));
     }
 
     /**
@@ -1204,6 +1364,12 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
         requireStyleRange(style, "paddingX", 0, 40);
         requireStyleRange(style, "paddingY", 0, 40);
         requireStyleRange(style, "gap", 0, 40);
+        // 内容间距的上下分量，作用于折行时的行间
+        requireStyleRange(style, "gapY", 0, 40);
+        // 文字背景色的内边距与圆角，上限与前端输入框一致
+        requireStyleRange(style, "textPadX", 0, 40);
+        requireStyleRange(style, "textPadY", 0, 20);
+        requireStyleRange(style, "textRadius", 0, 20);
         requireStyleRange(style, "iconSize", 12, 32);
         String borderStyle = style.getString("borderStyle");
         if (borderStyle != null && !borderStyle.isEmpty() && !BORDER_STYLES.contains(borderStyle)) {
@@ -1277,8 +1443,24 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
      * 写编排：先差异写存在的列，再清掉本页已不存在的编排行。
      */
     private void writePanels(SaveContext ctx) {
-        renderService.savePanels(ctx.getTableCode(), ctx.getPanelByName(), ctx.getPanelDbversionByName());
-        renderService.removeUnused(ctx.getTableCode(), new ArrayList<>(ctx.getPanelByName().keySet()));
+        boolean defaultColumns = SYSTEM_DEFAULT_STAFF_ID.equals(ctx.getStaffId());
+        if (defaultColumns) {
+            renderService.savePanels(ctx.getStaffId(), ctx.getTableCode(), ctx.getPanelByName(), ctx.getPanelDbversionByName());
+        } else {
+            renderService.savePanels(ctx.getTableCode(), ctx.getPanelByName(), ctx.getPanelDbversionByName());
+        }
+        // 系统列漏传时不会带编排，但它的编排还在库里、列也还在，清无用编排时不能把它算成多余的
+        List<String> keep = new ArrayList<>(ctx.getPanelByName().keySet());
+        for (STableColumnConfigVo row : ctx.getList()) {
+            if (Boolean.TRUE.equals(row.getIs_system()) && !keep.contains(row.getName())) {
+                keep.add(row.getName());
+            }
+        }
+        if (defaultColumns) {
+            renderService.removeUnused(ctx.getStaffId(), ctx.getTableCode(), keep);
+        } else {
+            renderService.removeUnused(ctx.getTableCode(), keep);
+        }
     }
 
     /**
@@ -1293,16 +1475,20 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
             STableColumnConfigVo vo = list.get(i);
             STableColumnConfigVo oldSetting = oldFixedSetting == null ? null : oldFixedSetting.get(vo.getName());
 
+            boolean system = Boolean.TRUE.equals(vo.getIs_system());
+
             STableColumnConfigEntity mainEntity = new STableColumnConfigEntity();
             mainEntity.setName(vo.getName());
             mainEntity.setLabel(vo.getLabel());
-            mainEntity.setSort(i);
+            // 系统列按自己原来的顺序落位，其余列按数组先后；补插的系统列不能因为排在数组末尾就跑到最后
+            mainEntity.setSort(system && vo.getSort() != null ? vo.getSort() : i);
             mainEntity.setSort_dir(vo.getSort_dir());
             mainEntity.setTable_code(ctx.getTableCode());
             mainEntity.setTable_id(ctx.getTableId());
             mainEntity.setStaff_id(ctx.getStaffId());
             mainEntity.setIs_group(vo.getIs_group());
             mainEntity.setColumn_type(normalizeColumnType(vo.getColumn_type(), vo.getIs_group()));
+            mainEntity.setIs_system(system);
             if (oldFixedSetting == null) {
                 mainEntity.setFix(vo.getFix());
                 mainEntity.setPin(vo.getPin());
@@ -1312,7 +1498,8 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
                 // 重置后所有列都显示，固定位置按列名认领回来
                 mainEntity.setFix(oldSetting != null && Boolean.TRUE.equals(oldSetting.getFix()));
                 mainEntity.setPin(oldSetting != null ? oldSetting.getPin() : null);
-                mainEntity.setIs_enable(true);
+                // 重置后模板列全部显示；系统列保留使用者自己设的显示与隐藏
+                mainEntity.setIs_enable(system && vo.getIs_enable() != null ? vo.getIs_enable() : true);
                 mainEntity.setIs_delete(false);
             }
 
@@ -1386,6 +1573,11 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
         private List<STableColumnConfigVo> list;
 
         /**
+         * 列名到旧列行的映射，写入前读库留底，用来认领系统列标记
+         */
+        private final Map<String, STableColumnConfigVo> oldByName = new HashMap<>();
+
+        /**
          * 列名到编排 JSON 的映射，只含自定义列
          */
         private final Map<String, String> panelByName = new HashMap<>();
@@ -1438,6 +1630,10 @@ public class STableColumnConfigServiceImpl extends ServiceImpl<STableColumnConfi
 
         public void setList(List<STableColumnConfigVo> list) {
             this.list = list;
+        }
+
+        public Map<String, STableColumnConfigVo> getOldByName() {
+            return oldByName;
         }
 
         public Map<String, String> getPanelByName() {

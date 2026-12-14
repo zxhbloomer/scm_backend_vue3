@@ -40,7 +40,8 @@ public interface STableColumnConfigMapper extends BaseMapper<STableColumnConfigE
             t1.is_enable,
             t1.is_delete,
             t1.is_group,
-            t1.column_type
+            t1.column_type,
+            t1.is_system
         FROM 
             s_table_column_config t1
             INNER JOIN s_table_config t2 ON t1.table_code = t2.CODE
@@ -144,6 +145,7 @@ public interface STableColumnConfigMapper extends BaseMapper<STableColumnConfigE
             t1.is_delete,
             t1.is_group,
             t1.column_type,
+            t1.is_system,
             t3.panel_json,
             t3.dbversion
         FROM 

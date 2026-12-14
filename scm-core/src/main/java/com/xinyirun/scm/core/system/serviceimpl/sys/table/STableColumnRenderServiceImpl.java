@@ -40,7 +40,15 @@ public class STableColumnRenderServiceImpl
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void savePanels(String tableCode, Map<String, String> panelByName, Map<String, Integer> dbversionByName) {
-        Long staffId = currentStaffId();
+        savePanels(currentStaffId(), tableCode, panelByName, dbversionByName);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void savePanels(Long staffId, String tableCode, Map<String, String> panelByName, Map<String, Integer> dbversionByName) {
+        if (staffId == null) {
+            throw new RuntimeException("未取到当前员工身份，请重新登录后再试");
+        }
         if (tableCode == null || tableCode.isEmpty() || panelByName == null || panelByName.isEmpty()) {
             return;
         }
@@ -82,7 +90,15 @@ public class STableColumnRenderServiceImpl
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void removeUnused(String tableCode, List<String> keepNames) {
-        Long staffId = currentStaffId();
+        removeUnused(currentStaffId(), tableCode, keepNames);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void removeUnused(Long staffId, String tableCode, List<String> keepNames) {
+        if (staffId == null) {
+            throw new RuntimeException("未取到当前员工身份，请重新登录后再试");
+        }
         if (tableCode == null || tableCode.isEmpty()) {
             return;
         }

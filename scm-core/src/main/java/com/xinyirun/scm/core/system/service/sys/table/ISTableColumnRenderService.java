@@ -41,6 +41,25 @@ public interface ISTableColumnRenderService extends IService<STableColumnRenderE
     void removeUnused(String tableCode, List<String> keepNames);
 
     /**
+     * 按员工写入或清理编排，供系统默认列维护时把默认编排落到指定员工名下。
+     *
+     * @param staffId 编排所属员工ID；0 表示系统默认
+     * @param tableCode 表格编码
+     * @param panelByName 列名到编排 JSON 的映射
+     * @param dbversionByName 列名到期望版本号的映射；缺项时按该员工库里现有版本更新
+     */
+    void savePanels(Long staffId, String tableCode, Map<String, String> panelByName, Map<String, Integer> dbversionByName);
+
+    /**
+     * 清理指定员工在该表的无用编排。
+     *
+     * @param staffId 编排所属员工ID；0 表示系统默认
+     * @param tableCode 表格编码
+     * @param keepNames 仍需保留的列名
+     */
+    void removeUnused(Long staffId, String tableCode, List<String> keepNames);
+
+    /**
      * 删掉一张表的全部编排。
      *
      * @param tableCode 表格编码
